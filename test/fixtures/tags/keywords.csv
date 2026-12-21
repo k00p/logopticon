@@ -1,0 +1,4 @@
+pattern,tags,confidence
+time[- ]loop|groundhog,time-loop,low
+time travel|time machine,time-travel,low
+space opera,space-opera,low

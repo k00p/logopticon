@@ -1,0 +1,9 @@
+title,author,series,series_no,format,sources,status,rating,date_started,date_finished,narrator,tags,notes,audible_status,kindle_status
+Loop One,Ada Prolific,Looping,1,audible;kindle,audible;goodreads,read,5,,2024-01-02,Some Narrator,time-loop,,finished,read
+Loop Two,Ada Prolific,Looping,2,audible,audible,read,3,,,,,,finished,
+Loop Three,Ada Prolific,Looping,3,audible,audible,reading,,,,,,,in-progress (2h left),
+Standalone,Ada Prolific,,,kindle,kindle,owned-unread,,,,,,,,not-marked-read
+Side Quest,Ada Prolific,Side,1,print,goodreads,want,,,,,,,,
+Last One,Ada Prolific,Looping,10,print,goodreads,read,1,,,,,,,
+Lonely Book,Zed Quiet,,,print,goodreads,dnf,,,,,,Bounced off,,
+Another,"Bea Two, Cee Three",Pair,1,kindle,goodreads,read,4,,,,,,,

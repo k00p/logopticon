@@ -1,0 +1,109 @@
+title,author,series,series_no,format,sources,status,rating,date_started,date_finished,narrator,tags,notes,audible_status,kindle_status,work_id
+Fixture Lantern 1,Ada Abbot,Lantern Cycle,1,kindle,goodreads,read,4,,2025-02-15,,science-fiction;space-opera;found-family;grimdark,,,,fixture lantern 1|ada abbot|1
+Fixture Orbit 2,Ada Abbot,Lantern Cycle,2,audible,goodreads,read,5,,2025-03-15,,science-fiction;space-opera;first-contact;humorous,,,,fixture orbit 2|ada abbot|2
+Fixture Cinder 3,Ada Abbot,Lantern Cycle,3,kindle,goodreads,read,3,,2025-04-15,,science-fiction;space-opera;base-building;cerebral,,,,fixture cinder 3|ada abbot|3
+Fixture Harbor 4,Ada Abbot,Lantern Cycle,4,audible,goodreads,read,4,,2025-05-15,,science-fiction;space-opera;crafting-profession;competent-hero,,,,fixture harbor 4|ada abbot|4
+Fixture Signal 5,Ada Abbot,Lantern Cycle,5,kindle,goodreads,read,5,,2025-06-15,,science-fiction;space-opera;ai-and-robots;cozy,,,,
+Fixture Meridian 6,Ada Abbot,Lantern Cycle,6,audible,goodreads,read,3,,2025-07-15,,science-fiction;space-opera;time-loop;grimdark,,,,
+Fixture Thistle 7,Ada Abbot,Lantern Cycle,7,kindle,goodreads,reading,,,,,science-fiction;space-opera;found-family;humorous,,,,fixture thistle 7|ada abbot|7
+Fixture Quartz 8,Ada Abbot,Lantern Cycle,8,audible,goodreads,want,,,,,science-fiction;space-opera;first-contact;cerebral,,,,fixture quartz 8|ada abbot|8
+Fixture Ember 9,Ada Abbot,Lantern Cycle,9,kindle,goodreads,owned-unread,,,,,science-fiction;space-opera;base-building;competent-hero,,,,fixture ember 9|ada abbot|9
+Fixture Orbit 10,Bram Barlow,,,kindle,goodreads,read,4,,2025-11-15,,fantasy;epic-fantasy;crafting-profession;cozy,,,,fixture orbit 10|bram barlow|
+Fixture Cinder 11,Bram Barlow,,,audible,goodreads,read,5,,2025-12-15,,fantasy;epic-fantasy;ai-and-robots;grimdark,,,,fixture cinder 11|bram barlow|
+Fixture Cinder 12,Cleo Castell,,,kindle,goodreads,read,3,,2025-01-15,,thriller-suspense;dystopian;time-loop;humorous,,,,fixture cinder 12|cleo castell|
+Fixture Harbor 13,Cleo Castell,,,audible,goodreads,read,4,,2025-02-15,,thriller-suspense;dystopian;found-family;cerebral,,,,fixture harbor 13|cleo castell|
+Fixture Harbor 14,Dov Dunmore,,,kindle,goodreads,read,5,,2025-03-15,,,,,,fixture harbor 14|dov dunmore|
+Fixture Signal 15,Dov Dunmore,,,audible,goodreads,read,3,,2025-04-15,,,,,,fixture signal 15|dov dunmore|
+Fixture Signal 16,Esme Ellery,,,kindle,goodreads,read,4,,2025-05-15,,childrens-ya;epic-fantasy;crafting-profession;grimdark,,,,fixture signal 16|esme ellery|
+Fixture Meridian 17,Esme Ellery,,,audible,goodreads,read,5,,2025-06-15,,childrens-ya;epic-fantasy;ai-and-robots;humorous,,,,fixture meridian 17|esme ellery|
+Fixture Meridian 18,Finn Fairhurst,Meridian Cycle,1,kindle,goodreads,read,3,,2025-07-15,,nonfiction;physics-cosmology;cerebral,,,,fixture meridian 18|finn fairhurst|1
+Fixture Thistle 19,Finn Fairhurst,Meridian Cycle,2,audible,goodreads,reading,,,,,nonfiction;computing-tech;competent-hero,,,,fixture thistle 19|finn fairhurst|2
+Fixture Quartz 20,Finn Fairhurst,Meridian Cycle,3,kindle,goodreads,want,,,,,nonfiction;mathematics;cozy,,,,fixture quartz 20|finn fairhurst|3
+Fixture Ember 21,Finn Fairhurst,Meridian Cycle,4,audible,goodreads,owned-unread,,,,,nonfiction;history;grimdark,,,,fixture ember 21|finn fairhurst|4
+Fixture Thistle 22,Greta Garrow,,,kindle,goodreads,reading,,,,,science-fiction;space-opera;crafting-profession;humorous,,,,fixture thistle 22|greta garrow|
+Fixture Quartz 23,Greta Garrow,,,audible,goodreads,want,,,,,science-fiction;space-opera;ai-and-robots;cerebral,,,,fixture quartz 23|greta garrow|
+Fixture Quartz 24,Hugo Hallam,Quartz Cycle,1,kindle,goodreads,want,,,,,fantasy;epic-fantasy;time-loop;competent-hero,,,,fixture quartz 24|hugo hallam|1
+Fixture Ember 25,Hugo Hallam,Quartz Cycle,2,audible,goodreads,owned-unread,,,,,fantasy;epic-fantasy;found-family;cozy,,,,fixture ember 25|hugo hallam|2
+Fixture Atlas 26,Hugo Hallam,Quartz Cycle,3,kindle,goodreads,dnf,,,,,fantasy;epic-fantasy;first-contact;grimdark,,,,fixture atlas 26|hugo hallam|3
+Fixture Willow 27,Hugo Hallam,Quartz Cycle,4,audible,goodreads,read,3,,2025-04-15,,fantasy;epic-fantasy;base-building;humorous,,,,fixture willow 27|hugo hallam|4
+Fixture Vector 28,Hugo Hallam,Quartz Cycle,5,kindle,goodreads,read,4,,2025-05-15,,fantasy;epic-fantasy;crafting-profession;cerebral,,,,fixture vector 28|hugo hallam|5
+Fixture Hollow 29,Hugo Hallam,Quartz Cycle,6,audible,goodreads,read,5,,2025-06-15,,fantasy;epic-fantasy;ai-and-robots;competent-hero,,,,fixture hollow 29|hugo hallam|6
+Fixture Beacon 30,Hugo Hallam,Quartz Cycle,7,kindle,goodreads,read,3,,2025-07-15,,fantasy;epic-fantasy;time-loop;cozy,,,,fixture beacon 30|hugo hallam|7
+Fixture Copper 31,Hugo Hallam,Quartz Cycle,8,audible,goodreads,read,4,,2025-08-15,,fantasy;epic-fantasy;found-family;grimdark,,,,fixture copper 31|hugo hallam|8
+Fixture Drift 32,Hugo Hallam,Quartz Cycle,9,kindle,goodreads,read,5,,2025-09-15,,fantasy;epic-fantasy;first-contact;humorous,,,,fixture drift 32|hugo hallam|9
+Fixture Ember 33,Iris Ivers,,,kindle,goodreads,owned-unread,,,,,thriller-suspense;dystopian;base-building;cerebral,,,,fixture ember 33|iris ivers|
+Fixture Atlas 34,Iris Ivers,,,audible,goodreads,dnf,,,,,thriller-suspense;dystopian;crafting-profession;competent-hero,,,,fixture atlas 34|iris ivers|
+Fixture Atlas 35,Jonah Jessop,,,kindle,goodreads,dnf,,,,,classic-literature;plays-drama;ai-and-robots;cozy,,,,fixture atlas 35|jonah jessop|
+Fixture Willow 36,Jonah Jessop,,,audible,goodreads,read,3,,2025-01-15,,classic-literature;plays-drama;time-loop;grimdark,,,,fixture willow 36|jonah jessop|
+Fixture Willow 37,Kira Kemble,Willow Cycle,1,kindle,goodreads,read,4,,2025-02-15,,childrens-ya;epic-fantasy;found-family;humorous,,,,fixture willow 37|kira kemble|1
+Fixture Vector 38,Kira Kemble,Willow Cycle,2,audible,goodreads,read,5,,2025-03-15,,childrens-ya;epic-fantasy;first-contact;cerebral,,,,fixture vector 38|kira kemble|2
+Fixture Hollow 39,Kira Kemble,Willow Cycle,3,kindle,goodreads,read,3,,2025-04-15,,childrens-ya;epic-fantasy;base-building;competent-hero,,,,fixture hollow 39|kira kemble|3
+Fixture Beacon 40,Kira Kemble,Willow Cycle,4,audible,goodreads,read,4,,2025-05-15,,childrens-ya;epic-fantasy;crafting-profession;cozy,,,,fixture beacon 40|kira kemble|4
+Fixture Vector 41,Leo Lomax,,,kindle,goodreads,read,5,,2025-06-15,,,,,,fixture vector 41|leo lomax|
+Fixture Hollow 42,Leo Lomax,,,audible,goodreads,read,3,,2025-07-15,,,,,,fixture hollow 42|leo lomax|
+Fixture Hollow 43,Mira Marlowe,,,kindle,goodreads,read,4,,2025-08-15,,science-fiction;space-opera;found-family;cerebral,,,,fixture hollow 43|mira marlowe|
+Fixture Beacon 44,Mira Marlowe,,,audible,goodreads,read,5,,2025-09-15,,science-fiction;space-opera;first-contact;competent-hero,,,,fixture beacon 44|mira marlowe|
+Fixture Beacon 45,Nell Northcott,,,kindle,goodreads,read,3,,2025-10-15,,fantasy;epic-fantasy;base-building;cozy,,,,fixture beacon 45|nell northcott|
+Fixture Copper 46,Nell Northcott,,,audible,goodreads,read,4,,2025-11-15,,fantasy;epic-fantasy;crafting-profession;grimdark,,,,fixture copper 46|nell northcott|
+Fixture Copper 47,Otto Oakes,,,kindle,goodreads,read,5,,2025-12-15,,thriller-suspense;dystopian;ai-and-robots;humorous,,,,fixture copper 47|otto oakes|
+Fixture Drift 48,Otto Oakes,,,audible,goodreads,read,3,,2025-01-15,,thriller-suspense;dystopian;time-loop;cerebral,,,,fixture drift 48|otto oakes|
+Fixture Drift 49,Pia Pendry,Drift Cycle,1,kindle,goodreads,read,4,,2025-02-15,,classic-literature;plays-drama;found-family;competent-hero,,,,fixture drift 49|pia pendry|1
+Fixture Saffron 50,Pia Pendry,Drift Cycle,2,audible,goodreads,reading,,,,,classic-literature;plays-drama;first-contact;cozy,,,,fixture saffron 50|pia pendry|2
+Fixture Tundra 51,Pia Pendry,Drift Cycle,3,kindle,goodreads,want,,,,,classic-literature;plays-drama;base-building;grimdark,,,,fixture tundra 51|pia pendry|3
+Fixture Echo 52,Pia Pendry,Drift Cycle,4,audible,goodreads,owned-unread,,,,,classic-literature;plays-drama;crafting-profession;humorous,,,,fixture echo 52|pia pendry|4
+Fixture Saffron 53,Ada Quill,,,kindle,goodreads,reading,,,,,childrens-ya;epic-fantasy;ai-and-robots;cerebral,,,,fixture saffron 53|ada quill|
+Fixture Tundra 54,Ada Quill,,,audible,goodreads,want,,,,,childrens-ya;epic-fantasy;time-loop;competent-hero,,,,fixture tundra 54|ada quill|
+Fixture Tundra 55,Bram Ravel,,,kindle,goodreads,want,,,,,nonfiction;computing-tech;cozy,,,,fixture tundra 55|bram ravel|
+Fixture Echo 56,Bram Ravel,,,audible,goodreads,owned-unread,,,,,nonfiction;mathematics;grimdark,,,,fixture echo 56|bram ravel|
+Fixture Echo 57,Cleo Sorrell,,,kindle,goodreads,owned-unread,,,,,science-fiction;space-opera;base-building;humorous,,,,fixture echo 57|cleo sorrell|
+Fixture Glass 58,Cleo Sorrell,,,audible,goodreads,dnf,,,,,science-fiction;space-opera;crafting-profession;cerebral,,,,fixture glass 58|cleo sorrell|
+Fixture Glass 59,Dov Thorne,,,kindle,goodreads,dnf,,,,,fantasy;epic-fantasy;ai-and-robots;competent-hero,,,,fixture glass 59|dov thorne|
+Fixture Lantern 60,Dov Thorne,,,audible,goodreads,read,3,,2025-01-15,,fantasy;epic-fantasy;time-loop;cozy,,,,fixture lantern 60|dov thorne|
+Fixture Lantern 61,Esme Upton,Lantern Cycle,1,kindle,goodreads,read,4,,2025-02-15,,thriller-suspense;dystopian;found-family;grimdark,,,,fixture lantern 61|esme upton|1
+Fixture Orbit 62,Esme Upton,Lantern Cycle,2,audible,goodreads,read,5,,2025-03-15,,thriller-suspense;dystopian;first-contact;humorous,,,,fixture orbit 62|esme upton|2
+Fixture Cinder 63,Esme Upton,Lantern Cycle,3,kindle,goodreads,read,3,,2025-04-15,,thriller-suspense;dystopian;base-building;cerebral,,,,fixture cinder 63|esme upton|3
+Fixture Harbor 64,Esme Upton,Lantern Cycle,4,audible,goodreads,read,4,,2025-05-15,,thriller-suspense;dystopian;crafting-profession;competent-hero,,,,fixture harbor 64|esme upton|4
+Fixture Orbit 65,Finn Vance,,,kindle,goodreads,read,5,,2025-06-15,,classic-literature;plays-drama;ai-and-robots;cozy,,,,fixture orbit 65|finn vance|
+Fixture Cinder 66,Finn Vance,,,audible,goodreads,read,3,,2025-07-15,,classic-literature;plays-drama;time-loop;grimdark,,,,fixture cinder 66|finn vance|
+Fixture Cinder 67,Greta Wexley,,,kindle,goodreads,read,4,,2025-08-15,,childrens-ya;epic-fantasy;found-family;humorous,,,,fixture cinder 67|greta wexley|
+Fixture Harbor 68,Greta Wexley,,,audible,goodreads,read,5,,2025-09-15,,childrens-ya;epic-fantasy;first-contact;cerebral,,,,fixture harbor 68|greta wexley|
+Fixture Harbor 69,Hugo Yarrow,,,kindle,goodreads,read,3,,2025-10-15,,nonfiction;history;competent-hero,,,,fixture harbor 69|hugo yarrow|
+Fixture Signal 70,Hugo Yarrow,,,audible,goodreads,read,4,,2025-11-15,,nonfiction;physics-cosmology;cozy,,,,fixture signal 70|hugo yarrow|
+Fixture Signal 71,Iris Zeller,,,kindle,goodreads,read,5,,2025-12-15,,science-fiction;space-opera;ai-and-robots;grimdark,,,,fixture signal 71|iris zeller|
+Fixture Meridian 72,Iris Zeller,,,audible,goodreads,read,3,,2025-01-15,,science-fiction;space-opera;time-loop;humorous,,,,fixture meridian 72|iris zeller|
+Fixture Meridian 73,Jonah Abbot Jr,Meridian Cycle,1,kindle,goodreads,read,4,,2025-02-15,,fantasy;epic-fantasy;found-family;cerebral,,,,fixture meridian 73|jonah abbot jr|1
+Fixture Thistle 74,Jonah Abbot Jr,Meridian Cycle,2,audible,goodreads,reading,,,,,fantasy;epic-fantasy;first-contact;competent-hero,,,,fixture thistle 74|jonah abbot jr|2
+Fixture Quartz 75,Jonah Abbot Jr,Meridian Cycle,3,kindle,goodreads,want,,,,,fantasy;epic-fantasy;base-building;cozy,,,,fixture quartz 75|jonah abbot jr|3
+Fixture Ember 76,Jonah Abbot Jr,Meridian Cycle,4,audible,goodreads,owned-unread,,,,,fantasy;epic-fantasy;crafting-profession;grimdark,,,,fixture ember 76|jonah abbot jr|4
+Fixture Thistle 77,Kira Barlow Jr,,,kindle,goodreads,reading,,,,,thriller-suspense;dystopian;ai-and-robots;humorous,,,,fixture thistle 77|kira barlow jr|
+Fixture Quartz 78,Kira Barlow Jr,,,audible,goodreads,want,,,,,thriller-suspense;dystopian;time-loop;cerebral,,,,fixture quartz 78|kira barlow jr|
+Fixture Quartz 79,Leo Castell Jr,,,kindle,goodreads,want,,,,,classic-literature;plays-drama;found-family;competent-hero,,,,fixture quartz 79|leo castell jr|
+Fixture Ember 80,Leo Castell Jr,,,audible,goodreads,owned-unread,,,,,classic-literature;plays-drama;first-contact;cozy,,,,fixture ember 80|leo castell jr|
+Fixture Ember 81,Mira Dunmore Jr,,,kindle,goodreads,owned-unread,,,,,childrens-ya;epic-fantasy;base-building;grimdark,,,,fixture ember 81|mira dunmore jr|
+Fixture Atlas 82,Mira Dunmore Jr,,,audible,goodreads,dnf,,,,,childrens-ya;epic-fantasy;crafting-profession;humorous,,,,fixture atlas 82|mira dunmore jr|
+Fixture Atlas 83,Nell Ellery Jr,,,kindle,goodreads,dnf,,,,,nonfiction;computing-tech;cerebral,,,,fixture atlas 83|nell ellery jr|
+Fixture Willow 84,Nell Ellery Jr,,,audible,goodreads,read,3,,2025-01-15,,nonfiction;mathematics;competent-hero,,,,fixture willow 84|nell ellery jr|
+Fixture Willow 85,Otto Fairhurst Jr,Willow Cycle,1,kindle,goodreads,read,4,,2025-02-15,,science-fiction;space-opera;found-family;cozy,,,,fixture willow 85|otto fairhurst jr|1
+Fixture Vector 86,Otto Fairhurst Jr,Willow Cycle,2,audible,goodreads,read,5,,2025-03-15,,science-fiction;space-opera;first-contact;grimdark,,,,fixture vector 86|otto fairhurst jr|2
+Fixture Hollow 87,Otto Fairhurst Jr,Willow Cycle,3,kindle,goodreads,read,3,,2025-04-15,,science-fiction;space-opera;base-building;humorous,,,,fixture hollow 87|otto fairhurst jr|3
+Fixture Beacon 88,Otto Fairhurst Jr,Willow Cycle,4,audible,goodreads,read,4,,2025-05-15,,science-fiction;space-opera;crafting-profession;cerebral,,,,fixture beacon 88|otto fairhurst jr|4
+Fixture Vector 89,Pia Garrow Jr,,,kindle,goodreads,read,5,,2025-06-15,,fantasy;epic-fantasy;ai-and-robots;competent-hero,,,,fixture vector 89|pia garrow jr|
+Fixture Hollow 90,Pia Garrow Jr,,,audible,goodreads,read,3,,2025-07-15,,fantasy;epic-fantasy;time-loop;cozy,,,,fixture hollow 90|pia garrow jr|
+Fixture Hollow 91,Ada Hallam Jr,,,kindle,goodreads,read,4,,2025-08-15,,thriller-suspense;dystopian;found-family;grimdark,,,,fixture hollow 91|ada hallam jr|
+Fixture Beacon 92,Ada Hallam Jr,,,audible,goodreads,read,5,,2025-09-15,,thriller-suspense;dystopian;first-contact;humorous,,,,fixture beacon 92|ada hallam jr|
+Fixture Beacon 93,Bram Ivers Jr,,,kindle,goodreads,read,3,,2025-10-15,,classic-literature;plays-drama;base-building;cerebral,,,,fixture beacon 93|bram ivers jr|
+Fixture Copper 94,Bram Ivers Jr,,,audible,goodreads,read,4,,2025-11-15,,classic-literature;plays-drama;crafting-profession;competent-hero,,,,fixture copper 94|bram ivers jr|
+Fixture Copper 95,Cleo Jessop Jr,,,kindle,goodreads,read,5,,2025-12-15,,childrens-ya;epic-fantasy;ai-and-robots;cozy,,,,fixture copper 95|cleo jessop jr|
+Fixture Drift 96,Cleo Jessop Jr,,,audible,goodreads,read,3,,2025-01-15,,childrens-ya;epic-fantasy;time-loop;grimdark,,,,fixture drift 96|cleo jessop jr|
+Fixture Drift 97,Dov Kemble Jr,Drift Cycle,1,kindle,goodreads,read,4,,2025-02-15,,nonfiction;history;humorous,,,,fixture drift 97|dov kemble jr|1
+Fixture Saffron 98,Dov Kemble Jr,Drift Cycle,2,audible,goodreads,reading,,,,,nonfiction;physics-cosmology;cerebral,,,,fixture saffron 98|dov kemble jr|2
+Fixture Tundra 99,Dov Kemble Jr,Drift Cycle,3,kindle,goodreads,want,,,,,nonfiction;computing-tech;competent-hero,,,,fixture tundra 99|dov kemble jr|3
+Fixture Echo 100,Dov Kemble Jr,Drift Cycle,4,audible,goodreads,owned-unread,,,,,nonfiction;mathematics;cozy,,,,fixture echo 100|dov kemble jr|4
+Fixture Saffron 101,Esme Lomax Jr,,,kindle,goodreads,reading,,,,,science-fiction;space-opera;ai-and-robots;grimdark,,,,fixture saffron 101|esme lomax jr|
+Fixture Tundra 102,Esme Lomax Jr,,,audible,goodreads,want,,,,,science-fiction;space-opera;time-loop;humorous,,,,fixture tundra 102|esme lomax jr|
+Fixture Tundra 103,Finn Marlowe Jr,,,kindle,goodreads,want,,,,,fantasy;epic-fantasy;found-family;cerebral,,,,fixture tundra 103|finn marlowe jr|
+Fixture Echo 104,Finn Marlowe Jr,,,audible,goodreads,owned-unread,,,,,fantasy;epic-fantasy;first-contact;competent-hero,,,,fixture echo 104|finn marlowe jr|
+Fixture Echo 105,Greta Northcott Jr,,,kindle,goodreads,owned-unread,,,,,thriller-suspense;dystopian;base-building;cozy,,,,fixture echo 105|greta northcott jr|
+Fixture Glass 106,Greta Northcott Jr,,,audible,goodreads,dnf,,,,,thriller-suspense;dystopian;crafting-profession;grimdark,,,,fixture glass 106|greta northcott jr|
+Fixture Glass 107,Hugo Oakes Jr,,,kindle,goodreads,dnf,,,,,classic-literature;plays-drama;ai-and-robots;humorous,,,,fixture glass 107|hugo oakes jr|
+Fixture Lantern 108,Hugo Oakes Jr,,,audible,goodreads,read,3,,2025-01-15,,classic-literature;plays-drama;time-loop;cerebral,,,,fixture lantern 108|hugo oakes jr|
