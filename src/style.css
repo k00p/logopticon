@@ -1,0 +1,349 @@
+/* LCARS-inspired chrome (§4.2). Colors mirror src/palette.js tokens. */
+:root {
+  --lcars-black: #0a0a12;
+  --lcars-amber: #ff9b3d;
+  --lcars-gold: #ffcc66;
+  --orb-shell: #d9f6ff;
+  --lcars-amber-deep: #e87d2e;
+  --lcars-lavender: #c9a0dc;
+  --lcars-lilac: #9b8cff;
+  --lcars-plum: #7b6bc9;
+  --text-warm: #fff4d6;
+  --font-lcars: 'Antonio', 'Arial Narrow', sans-serif;
+}
+
+* { box-sizing: border-box; }
+/* Keyboard focus (LOG-UI-009): one neon ring on every focused control and sheet.
+   The dark gap keeps the ring clear of gold and amber fills; the cyan glow reads on the dark chrome. */
+:focus-visible {
+  outline: 3px solid var(--lcars-gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #050014, 0 0 10px 4px rgb(0 229 255 / 0.85);
+}
+html, body {
+  margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: #050014; color: var(--text-warm); font-family: var(--font-lcars);
+  /* No page scroll or pull-to-refresh. touch-action stays off the document so
+     the detail sheet can still pan; the plane itself takes none. */
+  overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+}
+#plane { position: fixed; inset: 0; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+#plane canvas { display: block; touch-action: none; }
+
+#lcars-panel {
+  position: fixed; left: 12px; right: 12px; bottom: 12px;
+  display: flex; gap: 8px; align-items: stretch;
+  background: var(--lcars-black); border-radius: 28px 10px 10px 28px; padding: 6px;
+  opacity: 0.94;
+}
+.lcars-elbow {
+  background: var(--lcars-amber); color: var(--lcars-black);
+  border-radius: 24px 0 0 24px; padding: 8px 18px; display: flex; align-items: flex-end;
+  font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 20px;
+}
+.lcars-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lcars-row { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.lcars-modes { display: flex; gap: 4px; flex-wrap: wrap; }
+.lcars-modes button {
+  font: 600 15px var(--font-lcars); text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--lcars-plum); color: var(--lcars-black); border: 0; padding: 6px 16px; cursor: pointer;
+}
+.lcars-modes button:first-child { border-radius: 14px 0 0 14px; }
+.lcars-modes button:last-child { border-radius: 0 14px 14px 0; }
+.lcars-modes button.is-active { background: var(--lcars-gold); }
+.lcars-layouts { flex-wrap: wrap; }
+.lcars-layouts button { white-space: nowrap; }
+/* Wrapped rows cannot share the joined first/last LCARS caps, so each Layout
+   button keeps a small pill radius. */
+.lcars-modes.lcars-layouts button,
+.lcars-modes.lcars-layouts button:first-child,
+.lcars-modes.lcars-layouts button:last-child { border-radius: 10px; }
+.lcars-layouts button { background: var(--lcars-lavender); }
+.lcars-layouts button.is-active { background: var(--lcars-gold); }
+.lcars-layouts .lcars-lens { background: var(--lcars-lilac); }
+.lcars-layouts .lcars-lens.is-active { background: var(--lcars-gold); }
+.lcars-readouts { display: flex; gap: 6px; margin: 0; flex-wrap: wrap; }
+.lcars-readouts div { display: flex; align-items: stretch; }
+.lcars-readouts dt { background: var(--lcars-lavender); color: var(--lcars-black); padding: 3px 8px; border-radius: 10px 0 0 10px; text-transform: uppercase; font-size: 13px; letter-spacing: 0.06em; }
+.lcars-readouts dd { margin: 0; padding: 3px 10px; border: 1px solid var(--lcars-lavender); border-left: 0; border-radius: 0 10px 10px 0; font-size: 14px; }
+.lcars-current { display: flex; gap: 8px; align-items: center; min-width: 0; flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcars-tag { background: var(--lcars-amber-deep); color: var(--lcars-black); padding: 2px 10px; border-radius: 10px; text-transform: uppercase; font-size: 13px; }
+.lcars-hint { font-size: 14px; line-height: 1.3; color: var(--lcars-lilac); flex: 1 1 24rem; }
+.hint-touch, .lcars-drawer-toggle { display: none; }
+.lcars-tags-toggle {
+  font: 600 15px var(--font-lcars); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  background: var(--lcars-amber); color: var(--lcars-black); border: 0; border-radius: 14px; padding: 6px 16px; cursor: pointer;
+}
+.lcars-tags-toggle.is-active { background: var(--lcars-gold); }
+.lcars-motion-toggle { background: var(--lcars-lilac); }
+.lcars-position { font-size: 12px; color: var(--lcars-amber); white-space: nowrap; min-width: 150px; text-align: right; }
+
+#detail-card {
+  position: fixed; right: 16px; top: 16px; width: min(380px, 40vw);
+  background: var(--lcars-black); border-left: 14px solid var(--lcars-lavender);
+  border-radius: 0 18px 18px 0; padding: 12px 16px 14px; opacity: 0.95;
+}
+.card-bar { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid var(--lcars-amber); padding-bottom: 6px; margin-bottom: 8px; }
+.card-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.15; }
+.card-find-near { font: 600 13px var(--font-lcars); text-transform: uppercase; background: var(--lcars-lilac); color: var(--lcars-black); border: 0; border-radius: 12px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.card-close { font: 600 13px var(--font-lcars); text-transform: uppercase; background: var(--lcars-amber); color: var(--lcars-black); border: 0; border-radius: 12px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.card-fields { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+.card-fields dt { color: var(--lcars-gold); text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em; padding-top: 2px; }
+.card-fields dd { margin: 0; overflow-wrap: anywhere; }
+
+#reticle { display: none; position: fixed; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1px solid var(--lcars-gold); border-radius: 50%; pointer-events: none; }
+body[data-camera-mode='walk'] #reticle { display: block; }
+
+/* Startup states (LOG-UI-010): loading, failure and the empty library share one LCARS card. */
+#startup-status, #fatal-error {
+  position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; pointer-events: none;
+}
+#startup-status[hidden], #fatal-error[hidden] { display: none; }
+/* The panel's own display rule would otherwise beat the hidden attribute before it is built. */
+#lcars-panel[hidden] { display: none; }
+/* A fast load should not flash the loading line, so it appears only after a short wait. */
+#startup-status .startup-card[data-state='loading'] { visibility: hidden; animation: startup-appear 0s 0.4s forwards; }
+@keyframes startup-appear { to { visibility: visible; } }
+.startup-card {
+  pointer-events: auto; inline-size: min(460px, 100%); padding: 16px 20px 18px;
+  background: var(--lcars-black); border-left: 14px solid var(--lcars-lavender); border-radius: 0 18px 18px 0;
+  opacity: 0.96;
+}
+.startup-failure { border-left-color: #ff5a5a; }
+.startup-title { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; color: var(--lcars-gold); }
+.startup-failure .startup-title { color: #ff8a8a; }
+.startup-detail { margin: 8px 0 0; font-size: 17px; line-height: 1.35; color: var(--text-warm); }
+.startup-bar { display: block; position: relative; block-size: 6px; margin-top: 14px; border-radius: 3px; overflow: hidden; background: var(--lcars-plum); }
+.startup-bar::after { content: ''; position: absolute; inset: 0 auto 0 0; inline-size: 35%; border-radius: 3px; background: var(--lcars-amber); }
+/* Motion preference (LOG-LAYOUT-009): OS setting until the panel module sets html[data-motion]. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion]) .startup-bar::after { animation: startup-sweep 1.4s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) .startup-bar::after { inline-size: 100%; opacity: 0.6; }
+}
+html[data-motion='full'] .startup-bar::after { animation: startup-sweep 1.4s ease-in-out infinite alternate; }
+html[data-motion='reduce'] .startup-bar::after { inline-size: 100%; opacity: 0.6; animation: none; }
+@keyframes startup-sweep { from { translate: 0 0; } to { translate: 186% 0; } }
+.startup-retry {
+  margin-top: 14px; min-block-size: 44px; min-inline-size: 44px; padding: 6px 20px; cursor: pointer;
+  font: 600 15px var(--font-lcars); text-transform: uppercase; letter-spacing: 0.06em;
+  background: var(--lcars-amber); color: var(--lcars-black); border: 0; border-radius: 14px;
+}
+
+/* Walk thumbstick: touch screens only, while walking. */
+#thumbstick {
+  display: none; position: fixed; z-index: 2; touch-action: none; user-select: none;
+  inline-size: 116px; block-size: 116px; border-radius: 50%;
+  left: max(20px, calc(env(safe-area-inset-left, 0px) + 12px));
+  bottom: calc(var(--panel-clearance, 88px) + 16px);
+  background: rgb(10 10 18 / 0.55); border: 2px solid var(--lcars-lilac);
+}
+.stick-knob {
+  position: absolute; inset: 30px; border-radius: 50%;
+  background: var(--lcars-gold); opacity: 0.85;
+}
+#thumbstick.is-held .stick-knob { opacity: 1; box-shadow: 0 0 14px var(--lcars-gold); }
+
+/* Fly buttons: touch screens only, while walking, opposite the stick. */
+#lift {
+  display: none; position: fixed; z-index: 2; touch-action: none; user-select: none;
+  right: max(20px, calc(env(safe-area-inset-right, 0px) + 12px));
+  bottom: calc(var(--panel-clearance, 88px) + 16px);
+  flex-direction: column; gap: 10px;
+}
+#lift button {
+  inline-size: 56px; block-size: 52px; border-radius: 14px; border: 2px solid var(--lcars-lilac);
+  background: rgb(10 10 18 / 0.55); color: var(--lcars-gold); font: 600 22px var(--font-lcars); touch-action: none;
+}
+#lift button.is-held { background: var(--lcars-gold); color: var(--lcars-black); box-shadow: 0 0 14px var(--lcars-gold); }
+
+/* Input device: fingers need bigger targets, and keyboard hints make no sense. */
+@media (pointer: coarse) {
+  .lcars-modes button, .lcars-drawer-toggle, .card-close, .card-find-near { min-block-size: 44px; min-inline-size: 44px; }
+  .mode-key, .hint-keys, #reticle { display: none !important; }
+  .hint-touch { display: inline; }
+  body[data-camera-mode='walk'] #thumbstick { display: block; }
+  body[data-camera-mode='walk'] #lift { display: flex; }
+}
+/* A portrait bottom sheet covers the stick's corner; landscape docks the card on the right. */
+@media (pointer: coarse) and (orientation: portrait) {
+  body:has(#detail-card:not([hidden])) :is(#thumbstick, #lift) { display: none; }
+}
+
+/* Small screens: a compact bar with the info chips tucked into a drawer, and the
+   detail card as a bottom sheet. Phones in landscape count as small. */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #lcars-panel {
+    left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(8px, env(safe-area-inset-bottom, 0px)); padding: 6px; gap: 6px; border-radius: 22px 10px 10px 22px;
+  }
+  /* The elbow shrinks to a stripe; the name stays for screen readers. */
+  .lcars-elbow { padding: 0; inline-size: 12px; border-radius: 14px 0 0 14px; }
+  .lcars-elbow span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lcars-row-controls { flex-wrap: wrap; gap: 6px; }
+  .lcars-modes { flex: 1; }
+  .lcars-layouts {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex: 1 1 100%; gap: 4px; inline-size: 100%;
+  }
+  .lcars-modes button { flex: 1; padding: 6px 8px; }
+  .lcars-layouts button {
+    flex: none; min-inline-size: 0; inline-size: 100%;
+    padding: 6px 4px; white-space: nowrap;
+  }
+  .lcars-drawer-toggle {
+    display: inline-flex; align-items: center; justify-content: center; padding: 6px 16px; border: 0; border-radius: 14px;
+    font: 600 15px var(--font-lcars); text-transform: uppercase; letter-spacing: 0.06em;
+    background: var(--lcars-lavender); color: var(--lcars-black); cursor: pointer;
+  }
+  #lcars-panel[data-drawer='open'] .lcars-drawer-toggle { background: var(--lcars-gold); }
+  /* The button row stays put at the bottom edge; the drawer opens above it. */
+  .lcars-body { flex-direction: column-reverse; }
+  .lcars-readouts { display: none; flex-basis: 100%; order: -1; }
+  #lcars-panel[data-drawer='open'] .lcars-readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .lcars-readouts div { min-inline-size: 0; }
+  .lcars-readouts dd { flex: 1; overflow-wrap: anywhere; }
+  .lcars-row-status { display: none; flex-wrap: wrap; gap: 4px 10px; }
+  #lcars-panel[data-drawer='open'] .lcars-row-status { display: flex; }
+  .lcars-hint { flex-basis: 100%; white-space: normal; font-size: 13px; }
+  .lcars-position { display: none; }
+
+  #detail-card {
+    left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px));
+    top: auto; bottom: calc(var(--panel-clearance, 80px) + 8px); inline-size: auto;
+    max-block-size: min(52dvh, calc(100dvh - var(--panel-clearance, 80px) - 32px));
+    overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+    border-left: 0; border-top: 10px solid var(--lcars-lavender); border-radius: 18px;
+    padding-bottom: 20px;
+  }
+  /* The first tap of a double tap raises the sheet; the second must reach the plane. */
+  #detail-card[data-arming] { pointer-events: none; }
+  .card-title { font-size: 20px; }
+  .card-fields { font-size: 16px; }
+}
+
+/* Landscape phones are too short for a bottom sheet: dock the card on the right. */
+@media (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  #detail-card {
+    top: max(8px, env(safe-area-inset-top, 0px)); bottom: calc(var(--panel-clearance, 80px) + 8px); left: auto;
+    inline-size: min(46vw, 420px); max-block-size: none;
+  }
+}
+
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion]) #detail-card { transition: opacity 0.2s, translate 0.25s; @starting-style { opacity: 0; translate: 0 24px; } }
+  }
+  html[data-motion='full'] #detail-card { transition: opacity 0.2s, translate 0.25s; @starting-style { opacity: 0; translate: 0 24px; } }
+}
+
+/* Tag toggles (phase L2): a sheet above the panel, families first, other groups on demand. */
+#tag-picker, #edits {
+  position: fixed; left: 16px; bottom: calc(var(--panel-clearance, 88px) + 12px); z-index: 3;
+  inline-size: min(440px, calc(100vw - 32px)); max-block-size: min(60dvh, calc(100dvh - var(--panel-clearance, 88px) - 40px));
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  background: var(--lcars-black); border-left: 14px solid var(--lcars-amber); border-radius: 0 18px 18px 0;
+  padding: 10px 14px 14px; opacity: 0.96;
+}
+.tag-picker-head { display: flex; gap: 8px; align-items: center; border-bottom: 3px solid var(--lcars-amber); padding-bottom: 6px; }
+.tag-picker-head h2 { margin: 0 auto 0 0; font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--lcars-gold); }
+.tag-picker-clear, .tag-picker-close {
+  font: 600 13px var(--font-lcars); text-transform: uppercase; border: 0; border-radius: 12px; padding: 5px 12px; cursor: pointer;
+  background: var(--lcars-lavender); color: var(--lcars-black);
+}
+.tag-picker-hint { margin: 6px 0 4px; font-size: 13px; color: var(--lcars-lilac); }
+.tag-group { margin-top: 8px; }
+.tag-group h3, .tag-group summary { margin: 0 0 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--lcars-lavender); cursor: pointer; }
+.tag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip {
+  --chip-tint: var(--lcars-plum);
+  display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--font-lcars); letter-spacing: 0.03em;
+  color: var(--text-warm); background: transparent; border: 2px solid var(--chip-tint); border-radius: 14px; padding: 4px 10px; cursor: pointer;
+}
+.tag-chip[aria-pressed='true'] { background: var(--chip-tint); color: var(--lcars-black); box-shadow: 0 0 10px var(--chip-tint); }
+.tag-chip.is-dimmed { opacity: 0.55; border-style: dashed; }
+.tag-chip:disabled { opacity: 0.3; cursor: default; }
+.chip-order:empty { display: none; }
+.chip-order { font-size: 12px; }
+.chip-count { font-size: 12px; opacity: 0.75; }
+@media (pointer: coarse) {
+  .tag-chip, .tag-picker-clear, .tag-picker-close, .lcars-tags-toggle, .lcars-motion-toggle { min-block-size: 44px; min-inline-size: 44px; }
+  .tag-group summary { display: flex; align-items: center; min-block-size: 44px; margin-bottom: 0; }
+}
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #tag-picker, #edits {
+    left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); inline-size: auto;
+    bottom: calc(var(--panel-clearance, 80px) + 8px); max-block-size: min(55dvh, calc(100dvh - var(--panel-clearance, 80px) - 32px));
+    border-left: 0; border-top: 10px solid var(--lcars-amber); border-radius: 18px;
+  }
+  body[data-tag-picker='open'] :is(#thumbstick, #lift) { display: none; }
+}
+
+/* The anchor and its nearness slider (phase D1). */
+#nearness {
+  position: fixed; top: max(16px, env(safe-area-inset-top, 0px)); left: 16px; z-index: 3;
+  inline-size: min(360px, calc(100vw - 32px)); padding: 10px 14px 12px; color: var(--text-warm);
+  background: rgb(10 10 18 / 0.88); border-left: 10px solid var(--orb-shell); border-radius: 0 18px 18px 0;
+  font-family: var(--font-lcars);
+}
+.nearness-head { display: flex; gap: 8px; align-items: center; border-bottom: 3px solid var(--lcars-amber); padding-bottom: 6px; }
+.nearness-head h2 { margin: 0 auto 0 0; font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--lcars-gold); }
+.nearness-drop {
+  font: 600 13px var(--font-lcars); text-transform: uppercase; border: 0; border-radius: 12px; padding: 5px 12px; cursor: pointer;
+  background: var(--lcars-lavender); color: var(--lcars-black);
+}
+.nearness-anchor { margin: 6px 0; font-size: 17px; font-weight: 600; color: var(--orb-shell); overflow-wrap: anywhere; }
+.nearness-slider { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--lcars-lavender); }
+.nearness-slider input { accent-color: var(--orb-shell); inline-size: 100%; min-block-size: 28px; }
+.nearness-slider output { grid-column: 1 / -1; font-size: 14px; color: var(--text-warm); text-transform: none; }
+.nearness-tags { margin-top: 8px; }
+.tag-chip.is-static { cursor: default; font-size: 13px; padding: 2px 8px; }
+.nearness-hint { margin: 8px 0 0; font-size: 12px; color: var(--lcars-lilac); }
+@media (pointer: coarse) {
+  .nearness-drop { min-block-size: 44px; }
+  .nearness-slider input { min-block-size: 44px; }
+}
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #nearness {
+    left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); inline-size: auto;
+    top: max(8px, env(safe-area-inset-top, 0px)); padding: 8px 12px; border-left: 0; border-top: 6px solid var(--orb-shell); border-radius: 14px;
+  }
+  .nearness-hint, .nearness-tags { display: none; }
+  body[data-tag-picker='open'] #nearness { display: none; }
+}
+
+/* Pool candidates (phase D2): the card's Audible link. */
+.card-link { color: var(--orb-shell); text-decoration: underline; text-underline-offset: 3px; }
+@media (pointer: coarse) {
+  .card-link { display: inline-flex; align-items: center; min-block-size: 44px; }
+}
+
+/* The edit sheet (phase E1): queued edits to the reading log, exported as CSV rows. */
+.edit-field { display: grid; gap: 3px; margin: 6px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--lcars-lavender); }
+.edit-field :is(input, select) {
+  font: 15px var(--font-lcars); color: var(--text-warm); background: var(--lcars-black); border: 2px solid var(--lcars-plum);
+  border-radius: 10px; padding: 6px 8px; text-transform: none; letter-spacing: normal;
+}
+.edit-action, .edit-remove {
+  font: 600 13px var(--font-lcars); text-transform: uppercase; border: 0; border-radius: 12px; padding: 6px 12px; cursor: pointer;
+  background: var(--lcars-amber); color: var(--lcars-black); margin: 4px 6px 4px 0;
+}
+.edit-action:disabled { opacity: 0.4; cursor: default; }
+/* A thumb-sized target on every viewport, not only on touch screens (LOG-EDIT-001). */
+.edit-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-inline-size: 44px; min-block-size: 44px;
+  background: var(--lcars-lavender); padding: 2px 10px; margin-left: 8px;
+}
+.edit-field :is(input, select)[aria-invalid='true'] { border-color: var(--lcars-amber); }
+.edit-error { margin: 6px 0; padding: 6px 10px; border-left: 6px solid var(--lcars-amber); border-radius: 0 10px 10px 0; font-size: 14px; color: var(--text-warm); background: rgb(255 170 0 / 0.12); }
+.edit-queue { margin: 6px 0; padding-left: 20px; font-size: 14px; color: var(--text-warm); }
+.edit-queue li { margin: 4px 0; overflow-wrap: anywhere; }
+.edit-actions { display: flex; flex-wrap: wrap; }
+@media (pointer: coarse) {
+  .edit-action, .edit-remove, .edit-field :is(input, select) { min-block-size: 44px; }
+  .edit-remove { min-inline-size: 44px; }
+}
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  body[data-edit-sheet='open'] :is(#thumbstick, #lift, #nearness, #detail-card) { display: none; }
+}
