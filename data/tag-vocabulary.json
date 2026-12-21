@@ -1,0 +1,553 @@
+{
+ "version": 1,
+ "source": "data/tag-vocabulary.json, decided 2026-12-12",
+ "groups": [
+  {
+   "id": "family",
+   "name": "Genre families",
+   "kind": "controlled",
+   "countsTowardScore": true
+  },
+  {
+   "id": "subgenre",
+   "name": "Subgenres",
+   "kind": "open",
+   "countsTowardScore": true
+  },
+  {
+   "id": "setting",
+   "name": "Settings",
+   "kind": "open",
+   "countsTowardScore": false
+  },
+  {
+   "id": "trope",
+   "name": "Themes and tropes",
+   "kind": "open",
+   "countsTowardScore": true
+  },
+  {
+   "id": "tone",
+   "name": "Tone",
+   "kind": "open",
+   "countsTowardScore": true
+  },
+  {
+   "id": "topic",
+   "name": "Nonfiction topics",
+   "kind": "open",
+   "countsTowardScore": false
+  },
+  {
+   "id": "format",
+   "name": "Format and length",
+   "kind": "derived",
+   "countsTowardScore": false
+  }
+ ],
+ "tags": [
+  {
+   "slug": "science-fiction",
+   "name": "Science Fiction",
+   "group": "family",
+   "definition": "Stories where science, technology, space or the future drives the plot.",
+   "aliases": [
+    "sci-fi"
+   ]
+  },
+  {
+   "slug": "fantasy",
+   "name": "Fantasy",
+   "group": "family",
+   "definition": "Stories where magic, myth or invented worlds drive the plot."
+  },
+  {
+   "slug": "thriller-suspense",
+   "name": "Thriller & Suspense",
+   "group": "family",
+   "definition": "Plot-driven stories built on danger, secrets or a ticking clock."
+  },
+  {
+   "slug": "classic-literature",
+   "name": "Classics & Literature",
+   "group": "family",
+   "definition": "Canonical or literary fiction, including classic plays and older adventure novels."
+  },
+  {
+   "slug": "childrens-ya",
+   "name": "Children's & Young Adult",
+   "group": "family",
+   "definition": "Books written for children or teens."
+  },
+  {
+   "slug": "nonfiction",
+   "name": "Nonfiction",
+   "group": "family",
+   "definition": "Any book that is not a story. The open topic tags in group 6 say what it is about."
+  },
+  {
+   "slug": "litrpg-progression",
+   "name": "LitRPG & Progression",
+   "group": "subgenre",
+   "definition": "Stories where the hero visibly levels up through a game system, a skill tree, cultivation stages or similar. Includes LitRPG, GameLit and progression fantasy.",
+   "related": [
+    "fantasy",
+    "science-fiction"
+   ],
+   "aliases": [
+    "progression",
+    "litrpg"
+   ]
+  },
+  {
+   "slug": "cyberpunk",
+   "name": "Cyberpunk",
+   "group": "subgenre",
+   "definition": "Near-future worlds of networks, megacorps, hackers and street-level tech.",
+   "related": [
+    "science-fiction",
+    "litrpg-progression"
+   ]
+  },
+  {
+   "slug": "space-opera",
+   "name": "Space Opera",
+   "group": "subgenre",
+   "definition": "Adventure across star systems, usually with ships, crews and empires.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "military-sf",
+   "name": "Military SF",
+   "group": "subgenre",
+   "definition": "Science fiction centered on soldiers, fleets and war.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "hard-sf",
+   "name": "Hard SF",
+   "group": "subgenre",
+   "definition": "Science fiction that keeps to real science and engineering.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "classic-sf",
+   "name": "Classic SF",
+   "group": "subgenre",
+   "definition": "Foundational science fiction, roughly the pulp era through the 1980s.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "dystopian",
+   "name": "Dystopian",
+   "group": "subgenre",
+   "definition": "A controlled or broken society is the main subject.",
+   "related": [
+    "science-fiction",
+    "classic-literature"
+   ]
+  },
+  {
+   "slug": "epic-fantasy",
+   "name": "Epic Fantasy",
+   "group": "subgenre",
+   "definition": "Large-scale quests, wars and invented worlds.",
+   "parent": "fantasy"
+  },
+  {
+   "slug": "urban-fantasy",
+   "name": "Urban Fantasy",
+   "group": "subgenre",
+   "definition": "Magic hidden inside a modern city or town.",
+   "parent": "fantasy"
+  },
+  {
+   "slug": "cultivation",
+   "name": "Cultivation",
+   "group": "subgenre",
+   "definition": "Heroes advance through named stages of power, in the style of Chinese web novels (xianxia and xuanhuan). `xuanhuan` is an alias.",
+   "related": [
+    "litrpg-progression",
+    "qihuan"
+   ],
+   "aliases": [
+    "xuanhuan"
+   ]
+  },
+  {
+   "slug": "western-cultivation",
+   "name": "Western Cultivation",
+   "group": "subgenre",
+   "definition": "Cultivation written in Western style and pacing, such as qi as money.",
+   "parent": "cultivation"
+  },
+  {
+   "slug": "qihuan",
+   "name": "Qihuan",
+   "group": "subgenre",
+   "definition": "Western-style fantasy told at web-novel pace. John says \"occasional Qihuan is welcome\" in `taste.md`.",
+   "related": [
+    "fantasy",
+    "cultivation"
+   ]
+  },
+  {
+   "slug": "plays-drama",
+   "name": "Plays & Drama",
+   "group": "subgenre",
+   "definition": "Written to be performed, including scripts and full-cast audio drama.",
+   "related": [
+    "classic-literature"
+   ]
+  },
+  {
+   "slug": "post-apocalyptic",
+   "name": "Post-Apocalyptic",
+   "group": "setting",
+   "definition": "Takes place after, or during, the collapse of the old world.",
+   "related": [
+    "system-apocalypse"
+   ]
+  },
+  {
+   "slug": "virtual-world",
+   "name": "Virtual World",
+   "group": "setting",
+   "definition": "Mostly set inside a game, VR world or simulation.",
+   "related": [
+    "litrpg-progression"
+   ]
+  },
+  {
+   "slug": "dungeon",
+   "name": "Dungeon",
+   "group": "setting",
+   "definition": "Mostly set in a dungeon or labyrinth that the hero explores.",
+   "related": [
+    "dungeon-core"
+   ]
+  },
+  {
+   "slug": "tower",
+   "name": "Tower",
+   "group": "setting",
+   "definition": "The hero climbs a tower, floor by floor.",
+   "related": [
+    "litrpg-progression"
+   ]
+  },
+  {
+   "slug": "academy",
+   "name": "Academy",
+   "group": "setting",
+   "definition": "Mostly set at a school, college or training academy."
+  },
+  {
+   "slug": "starship-crew",
+   "name": "Starship & Crew",
+   "group": "setting",
+   "definition": "Mostly set aboard a ship, with a crew as the main cast.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "colony-frontier",
+   "name": "Colony & Frontier",
+   "group": "setting",
+   "definition": "Settling a new world, station or wilderness.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "near-future-earth",
+   "name": "Near-Future Earth",
+   "group": "setting",
+   "definition": "Earth in the next few decades, with recognizable places and institutions.",
+   "related": [
+    "cyberpunk",
+    "science-fiction"
+   ]
+  },
+  {
+   "slug": "time-loop",
+   "name": "Time Loop",
+   "group": "trope",
+   "definition": "The hero relives the same stretch of time again and again. A single rewind does not count.",
+   "related": [
+    "time-travel"
+   ],
+   "suppresses": [
+    "time-travel"
+   ]
+  },
+  {
+   "slug": "time-travel",
+   "name": "Time Travel",
+   "group": "trope",
+   "definition": "The hero or the story moves through time, without a repeating loop.",
+   "related": [
+    "time-loop"
+   ]
+  },
+  {
+   "slug": "system-apocalypse",
+   "name": "System Apocalypse",
+   "group": "trope",
+   "definition": "A game-like System arrives on Earth and the old world ends.",
+   "related": [
+    "post-apocalyptic",
+    "litrpg-progression"
+   ]
+  },
+  {
+   "slug": "isekai-reborn",
+   "name": "Isekai & Reborn",
+   "group": "trope",
+   "definition": "The hero is transported to another world or reborn into a new life.",
+   "related": [
+    "fantasy"
+   ],
+   "aliases": [
+    "isekai"
+   ]
+  },
+  {
+   "slug": "dungeon-core",
+   "name": "Dungeon Core",
+   "group": "trope",
+   "definition": "The hero is, or runs, the dungeon itself.",
+   "related": [
+    "dungeon"
+   ]
+  },
+  {
+   "slug": "base-building",
+   "name": "Base Building",
+   "group": "trope",
+   "definition": "The plot grows a base, town, guild or business.",
+   "related": [
+    "crafting-profession"
+   ]
+  },
+  {
+   "slug": "crafting-profession",
+   "name": "Crafting & Profession",
+   "group": "trope",
+   "definition": "The hero's power comes from a trade such as smithing, alchemy, farming or fishing.",
+   "related": [
+    "cozy"
+   ]
+  },
+  {
+   "slug": "beast-companions",
+   "name": "Beasts & Companions",
+   "group": "trope",
+   "definition": "Pets, familiars, tamed monsters or minions are central to the plot."
+  },
+  {
+   "slug": "first-contact",
+   "name": "First Contact",
+   "group": "trope",
+   "definition": "Humans meet an alien species or intelligence for the first time.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "ai-and-robots",
+   "name": "AI & Robots",
+   "group": "trope",
+   "definition": "An artificial mind or robot is a main character or main theme.",
+   "parent": "science-fiction"
+  },
+  {
+   "slug": "found-family",
+   "name": "Found Family",
+   "group": "trope",
+   "definition": "A group of unrelated people becomes a family."
+  },
+  {
+   "slug": "revenge-heavy",
+   "name": "Revenge-Heavy",
+   "group": "trope",
+   "definition": "Revenge drives most of the plot. John treats this as a penalty.",
+   "related": [
+    "grimdark"
+   ],
+   "aliases": [
+    "revenge",
+    "daopocalypse"
+   ],
+   "signal": "penalty"
+  },
+  {
+   "slug": "space-trade",
+   "name": "Space Trade",
+   "group": "trope",
+   "definition": "Hauling cargo, trading or running a small ship business in space.",
+   "related": [
+    "starship-crew"
+   ]
+  },
+  {
+   "slug": "overpowered-start",
+   "name": "Overpowered Start",
+   "group": "trope",
+   "definition": "The hero starts with a large advantage, such as a cheat skill.",
+   "related": [
+    "litrpg-progression"
+   ]
+  },
+  {
+   "slug": "grounded",
+   "name": "Grounded",
+   "group": "tone",
+   "definition": "The world follows believable rules and the story stays down to earth."
+  },
+  {
+   "slug": "competent-hero",
+   "name": "Competent Hero",
+   "group": "tone",
+   "definition": "The hero stays capable and makes sensible choices."
+  },
+  {
+   "slug": "slow-burn",
+   "name": "Slow Burn",
+   "group": "tone",
+   "definition": "Builds gradually, with plot and character over action."
+  },
+  {
+   "slug": "humorous",
+   "name": "Humorous",
+   "group": "tone",
+   "definition": "Jokes and comic situations carry the story, but the story still leads."
+  },
+  {
+   "slug": "joke-forward",
+   "name": "Joke-Forward",
+   "group": "tone",
+   "definition": "Jokes are the main point, ahead of the plot and the world.",
+   "signal": "avoid"
+  },
+  {
+   "slug": "frenetic",
+   "name": "Frenetic",
+   "group": "tone",
+   "definition": "Frantic, chaotic pacing or absurd escalation.",
+   "signal": "avoid"
+  },
+  {
+   "slug": "grimdark",
+   "name": "Grimdark",
+   "group": "tone",
+   "definition": "Bleak, brutal and morally gray as the point of the story.",
+   "signal": "penalty"
+  },
+  {
+   "slug": "cozy",
+   "name": "Cozy",
+   "group": "tone",
+   "definition": "Low stakes, warm and small-scale.",
+   "signal": "weak-evidence"
+  },
+  {
+   "slug": "cerebral",
+   "name": "Cerebral",
+   "group": "tone",
+   "definition": "Ideas, puzzles and systems to think about carry the story.",
+   "signal": "weak-evidence"
+  },
+  {
+   "slug": "mathematics",
+   "name": "Mathematics",
+   "group": "topic",
+   "definition": "Math, its history and its big ideas."
+  },
+  {
+   "slug": "physics-cosmology",
+   "name": "Physics & Cosmology",
+   "group": "topic",
+   "definition": "Physics, space and the nature of the universe."
+  },
+  {
+   "slug": "computing-tech",
+   "name": "Computing & Tech",
+   "group": "topic",
+   "definition": "Software, security, systems, and the people who built them."
+  },
+  {
+   "slug": "biography-memoir",
+   "name": "Biography & Memoir",
+   "group": "topic",
+   "definition": "The life of one person, written by them or by someone else."
+  },
+  {
+   "slug": "business-leadership",
+   "name": "Business & Leadership",
+   "group": "topic",
+   "definition": "Management, strategy, finance and leading teams."
+  },
+  {
+   "slug": "productivity-habits",
+   "name": "Productivity & Habits",
+   "group": "topic",
+   "definition": "Getting things done, focus and habit change."
+  },
+  {
+   "slug": "psychology-relationships",
+   "name": "Psychology & Relationships",
+   "group": "topic",
+   "definition": "How people think, feel and relate."
+  },
+  {
+   "slug": "faith-philosophy",
+   "name": "Faith & Philosophy",
+   "group": "topic",
+   "definition": "Religion, spirituality and philosophy."
+  },
+  {
+   "slug": "health-nutrition",
+   "name": "Health & Nutrition",
+   "group": "topic",
+   "definition": "Body, medicine, food and fasting."
+  },
+  {
+   "slug": "history",
+   "name": "History",
+   "group": "topic",
+   "definition": "The past, told as history, including war and exploration."
+  },
+  {
+   "slug": "audiobook",
+   "name": "Audiobook",
+   "group": "format",
+   "definition": "`format` contains `audible`."
+  },
+  {
+   "slug": "kindle",
+   "name": "Kindle",
+   "group": "format",
+   "definition": "`format` contains `kindle`."
+  },
+  {
+   "slug": "print",
+   "name": "Print",
+   "group": "format",
+   "definition": "`format` contains `print`."
+  },
+  {
+   "slug": "omnibus",
+   "name": "Omnibus or Box Set",
+   "group": "format",
+   "definition": "The title or `series_no` shows a range of books, such as \"Books 1-3\" or `1-5`."
+  },
+  {
+   "slug": "standalone",
+   "name": "Standalone",
+   "group": "format",
+   "definition": "The `series` column is empty."
+  },
+  {
+   "slug": "long-series",
+   "name": "Long Series",
+   "group": "format",
+   "definition": "The work belongs to a series with 8 or more entries in the log."
+  }
+ ]
+}

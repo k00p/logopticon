@@ -1,0 +1,16 @@
+pattern,tags,confidence
+\blitrpg|gamelit|game start|starter zone|forced login|beginner quest|progression fantasy,litrpg-progression,low
+dungeon core|core of the dungeon,dungeon-core,low
+\bdungeon,dungeon,low
+cultivat|xianxia|xuanhuan,cultivation,low
+time loop|groundhog,time-loop,low
+time travel|time machine,time-travel,low
+cyberpunk|\bcyber\b|\bneon\b,cyberpunk,low
+space opera,space-opera,low
+starship|galactic|galaxy,science-fiction,low
+\bwizard|\bmage\b|\bdragon|\bsword,fantasy,low
+isekai|reincarnat|reborn,isekai-reborn,low
+post-apocalyptic|wasteland,post-apocalyptic,low
+\bacademy\b|\bschool of,academy,low
+^1984$|animal farm|fahrenheit 451|brave new world,dystopian,low
+\bmemoir\b|\bautobiography\b,nonfiction;biography-memoir,low

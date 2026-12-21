@@ -1,0 +1,108 @@
+source,contains,tags
+openlibrary,science fiction,science-fiction
+openlibrary,fantasy,fantasy
+openlibrary,thriller,thriller-suspense
+openlibrary,suspense,thriller-suspense
+openlibrary,detective and mystery,thriller-suspense
+openlibrary,spy stories,thriller-suspense
+openlibrary,espionage,thriller-suspense
+openlibrary,juvenile fiction,childrens-ya
+openlibrary,young adult fiction,childrens-ya
+openlibrary,children's stories,childrens-ya
+openlibrary,children's fiction,childrens-ya
+openlibrary,classic literature,classic-literature
+openlibrary,"fiction, classics",classic-literature
+openlibrary,plays,plays-drama
+openlibrary,space opera,space-opera
+openlibrary,cyberpunk,cyberpunk
+openlibrary,military science fiction,military-sf
+openlibrary,hard science fiction,hard-sf
+openlibrary,post-apocalyptic,post-apocalyptic
+openlibrary,apocalypse,post-apocalyptic
+openlibrary,dystopia,dystopian
+openlibrary,time travel,time-travel
+openlibrary,time loop,time-loop
+openlibrary,extraterrestrial,first-contact
+openlibrary,first contact,first-contact
+openlibrary,artificial intelligence,ai-and-robots
+openlibrary,robots,ai-and-robots
+openlibrary,epic fantasy,epic-fantasy
+openlibrary,high fantasy,epic-fantasy
+openlibrary,urban fantasy,urban-fantasy
+openlibrary,contemporary fantasy,urban-fantasy
+openlibrary,virtual reality,virtual-world
+openlibrary,role-playing games,virtual-world
+openlibrary,video games,virtual-world
+openlibrary,litrpg,litrpg-progression
+openlibrary,gamelit,litrpg-progression
+openlibrary,progression fantasy,litrpg-progression
+openlibrary,cultivation,cultivation
+openlibrary,xianxia,cultivation
+openlibrary,wuxia,cultivation
+openlibrary,reincarnation,isekai-reborn
+openlibrary,isekai,isekai-reborn
+openlibrary,dungeon,dungeon
+openlibrary,schools,academy
+openlibrary,humorous,humorous
+openlibrary,humor,humorous
+openlibrary,biography,nonfiction;biography-memoir
+openlibrary,autobiography,nonfiction;biography-memoir
+openlibrary,memoir,nonfiction;biography-memoir
+openlibrary,mathematics,nonfiction;mathematics
+openlibrary,physics,nonfiction;physics-cosmology
+openlibrary,cosmology,nonfiction;physics-cosmology
+openlibrary,computer programming,nonfiction;computing-tech
+openlibrary,computers,nonfiction;computing-tech
+openlibrary,software engineering,nonfiction;computing-tech
+openlibrary,leadership,nonfiction;business-leadership
+openlibrary,management,nonfiction;business-leadership
+openlibrary,business,nonfiction;business-leadership
+openlibrary,time management,nonfiction;productivity-habits
+openlibrary,habits,nonfiction;productivity-habits
+openlibrary,self-help,nonfiction;productivity-habits
+openlibrary,psychology,nonfiction;psychology-relationships
+openlibrary,interpersonal relations,nonfiction;psychology-relationships
+openlibrary,philosophy,nonfiction;faith-philosophy
+openlibrary,religion,nonfiction;faith-philosophy
+openlibrary,nutrition,nonfiction;health-nutrition
+openlibrary,health,nonfiction;health-nutrition
+openlibrary,world history,nonfiction;history
+openlibrary,military history,nonfiction;history
+wikidata,science fiction,science-fiction
+wikidata,fantasy,fantasy
+wikidata,thriller,thriller-suspense
+wikidata,mystery,thriller-suspense
+wikidata,spy,thriller-suspense
+wikidata,young adult,childrens-ya
+wikidata,children,childrens-ya
+wikidata,space opera,space-opera
+wikidata,cyberpunk,cyberpunk
+wikidata,military science fiction,military-sf
+wikidata,hard science fiction,hard-sf
+wikidata,post-apocalyptic,post-apocalyptic
+wikidata,dystopia,dystopian
+wikidata,time travel,time-travel
+wikidata,epic fantasy,epic-fantasy
+wikidata,high fantasy,epic-fantasy
+wikidata,urban fantasy,urban-fantasy
+wikidata,litrpg,litrpg-progression
+wikidata,isekai,isekai-reborn
+wikidata,xianxia,cultivation
+wikidata,wuxia,cultivation
+wikidata,humorous,humorous
+wikidata,comedy,humorous
+wikidata,satire,humorous
+wikidata,biography,nonfiction;biography-memoir
+wikidata,autobiography,nonfiction;biography-memoir
+wikidata,memoir,nonfiction;biography-memoir
+wikidata,popular science,nonfiction
+wikidata,non-fiction,nonfiction
+wikidata,self-help,nonfiction;productivity-habits
+wikidata,play,plays-drama
+wikidata,tragedy,plays-drama
+openlibrary,nonfiction,nonfiction
+openlibrary,biographies,nonfiction;biography-memoir
+openlibrary,personal growth,nonfiction;productivity-habits
+openlibrary,motivation,nonfiction;productivity-habits
+openlibrary,magic (fiction),fantasy
+openlibrary,virtual reality (fiction),virtual-world
