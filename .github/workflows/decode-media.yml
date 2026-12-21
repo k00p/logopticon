@@ -1,0 +1,31 @@
+name: Decode media
+
+on:
+  push:
+    branches: [main, gif-binary-test]
+    paths:
+      - ".github/workflows/decode-media.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and decode GIFs, then remove temporary files
+        run: |
+          set -euo pipefail
+          cd docs/media/staging
+          for f in tower-flythrough radial-layout tag-lenses; do
+            cat "$f".gif.b64.part* | base64 -d > "../$f.gif"
+          done
+          cd ../../..
+          git rm -q -r docs/media/staging
+          git rm -q .github/workflows/decode-media.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/media/*.gif
+          git commit -m "Add README feature GIFs"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
