@@ -4,6 +4,22 @@ Logopticon is a synthwave 3D Akashic plane for reading history. Fly through a li
 
 Live fixture demo: [https://k00p.github.io/logopticon/](https://k00p.github.io/logopticon/)
 
+## Features
+
+The clips below use the invented 108-work fixture library, not a personal collection.
+
+**Tower layout.** Books stand in shelves on a tall tower, grouped by author, with letter bands marking each shelf.
+
+![Tower layout flythrough](docs/media/tower-flythrough.gif)
+
+**Radial layout.** The tower unfolds into a ring on the floor, so every district is visible at once.
+
+![Radial layout](docs/media/radial-layout.gif)
+
+**Tags.** Pick a tag in the Tags panel and the floor paints a district for it. Matching shelves rise and their books swim over.
+
+![Tag lenses](docs/media/tag-lenses.gif)
+
 ## Quick Start
 
 You need Node 20 or newer. The default bake uses the invented 108-work fixture at `test/fixtures/play/books.csv`, so a first run works without a personal library.
