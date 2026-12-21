@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Baked catalog from the current books.csv; never commit generated library data.
+public/library.json
+.ci-inputs/
