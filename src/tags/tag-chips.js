@@ -1,4 +1,5 @@
-// The tag toggles shown in the panel: genre families first, other groups on demand, derived format tags
+// The tag toggles shown in the panel (docs/tags-vocabulary.md, decisions 2
+// and 4): genre families first, other groups on demand, derived format tags
 // left out. Avoid and penalty tags show as dimmed chips after the others.
 // No DOM here, so it is easy to test.
 

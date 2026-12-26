@@ -37,11 +37,11 @@ export function createNearnessPanel(root, { onChange, onDrop }) {
   slider.addEventListener('change', () => onChange(Number(slider.value) / 100));
   root.querySelector('.nearness-drop').addEventListener('click', onDrop);
   return {
-    // anchor: the book; tags: [{ name, isDimmed }]; minimum: 0 to 1;
-    // countAt(minimum) gives how many books are at least that near.
-    show({ anchor, tags, minimum, countAt: count }) {
+    // label: the book title, or Series / Author plus the name; tags: [{ name, isDimmed }];
+    // minimum: 0 to 1; countAt(minimum) gives how many books are at least that near.
+    show({ label, tags, minimum, countAt: count }) {
       countAt = count;
-      root.querySelector('.nearness-anchor').textContent = anchor.title;
+      root.querySelector('.nearness-anchor').textContent = label;
       root.querySelector('.nearness-tags').replaceChildren(...tags.map(chipOf));
       slider.value = String(Math.round(minimum * 100));
       showCount();

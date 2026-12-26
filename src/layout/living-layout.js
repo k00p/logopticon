@@ -13,6 +13,10 @@
 // A v1 lens (LOG-LAYOUT-010) is a layout of its own: every matching book
 // stands in its lens district. Toggled tags still limit who stands there, and
 // the rest go to Off topic.
+//
+// A committed query (LOG-UI-006) is a filter on top of the lens and the
+// toggled tags. A book that matches stays in its usual place. A book that
+// does not match goes to Off topic.
 
 import { arrangeTower } from './tower-layout.js';
 import { packBand } from './shelf-packing.js';
@@ -21,7 +25,10 @@ import { regionWeightOf } from './region-weight.js';
 import { SECTIONS_INNER_RADIUS, WALK_RING_OUTER_RADIUS } from './dimensions.js';
 import { FIRST_SECTION_ANGLE, FULL_TURN } from './world-layout.js';
 import { PLACEMENT } from '../tags/summarize-tags.js';
-import { isLayoutLens, lensCatalog, lensLabel, STARTING_LENS } from './lenses.js';
+import { isLayoutLens, lensCatalog, lensLabel, LENSES, STARTING_LENS } from './lenses.js';
+import {
+  compareByFinishOrder, isWaitingYear, parkSlots,
+} from './time-slider.js';
 
 export const OFF_TOPIC_DISTRICT = 'off-topic';
 export const NEAR_DISTRICT = 'near';
@@ -35,12 +42,16 @@ const MIN_DISTRICT_ANGLE = 0.3;
 const DISTRICTS_START = FIRST_SECTION_ANGLE + TOWER_GAP_HALF_ANGLE;
 const DISTRICTS_END = FIRST_SECTION_ANGLE + FULL_TURN - TOWER_GAP_HALF_ANGLE;
 
-// near: { anchorId, bookIds } with bookIds nearest first, or undefined.
-export function arrangeLiving(books, activeTags, near, lens = STARTING_LENS) {
-  if (isLayoutLens(lens)) return arrangeLensLiving(books, lens, activeTags, near);
-  if (activeTags.length === 0 && !near) return { ...arrangeTower(books), districts: [], glyphs: new Map() };
-  const nearMember = near && nearMemberOf(books, activeTags, near);
-  const { members, towerBooks, glyphs } = sortIntoDistricts(books, activeTags, new Set(nearMember?.books.map((book) => book.id)));
+// near: { anchorId, anchorIds, bookIds, name } with bookIds nearest first, or undefined.
+// A book anchor uses anchorId. A series or author anchor lists every member in anchorIds.
+// queryIds: Set of book ids that match the committed query, or undefined.
+export function arrangeLiving(books, activeTags, near, lens = STARTING_LENS, queryIds, timeYear) {
+  if (isLayoutLens(lens)) return arrangeLensLiving(books, lens, activeTags, near, queryIds, timeYear);
+  if (activeTags.length === 0 && !near && !queryIds) return { ...arrangeTower(books), districts: [], glyphs: new Map() };
+  const nearMember = near && nearMemberOf(books, activeTags, near, queryIds);
+  const { members, towerBooks, glyphs } = sortIntoDistricts(
+    books, activeTags, new Set(nearMember?.books.map((book) => book.id)), queryIds,
+  );
   if (nearMember) members.unshift(nearMember);
   return composeTowerDistricts(books, towerBooks, members, glyphs);
 }
@@ -48,12 +59,13 @@ export function arrangeLiving(books, activeTags, near, lens = STARTING_LENS) {
 // Radial floor grouped by a v1 lens. Tags stay in force as a filter: books
 // that miss the toggled tags stand in Off topic. The Tags lens keeps the A to
 // Z radial floor, which still ignores tags.
-export function arrangeRadialLens(books, lens, activeTags, near) {
+export function arrangeRadialLens(books, lens, activeTags, near, queryIds, timeYear) {
   if (!isLayoutLens(lens)) throw new Error(`Lens "${lens}" does not rearrange the radial floor`);
-  const nearMember = near && nearMemberOf(books, activeTags, near);
-  const { members, glyphs } = sortIntoLensDistricts(
-    books, lens, activeTags, new Set(nearMember?.books.map((book) => book.id) ?? []),
+  const nearMember = near && nearMemberOf(books, activeTags, near, queryIds);
+  const sorted = sortIntoLensDistricts(
+    books, lens, activeTags, new Set(nearMember?.books.map((book) => book.id) ?? []), queryIds,
   );
+  const { members, parked } = applyTimeSlider(sorted.members, lens, timeYear);
   if (nearMember) members.unshift(nearMember);
   const districts = layOutDistricts(members, books, 0, { aroundTower: false });
   const outerRadius = districts.length ? Math.max(...districts.map((district) => district.radius1)) : SECTIONS_INNER_RADIUS;
@@ -62,20 +74,49 @@ export function arrangeRadialLens(books, lens, activeTags, near) {
     focus: { x: 0, y: 0, z: 0, height: 0 },
     floors: [],
     bays: districts.flatMap((district) => district.bays),
-    slots: districts.flatMap((district) => district.slots),
+    slots: [...districts.flatMap((district) => district.slots), ...parkSlots(parked)],
     regions: radialRegionsOf(lens, books, districts),
     districts: districts.map(({ bays, slots, ...district }) => district),
-    glyphs,
+    glyphs: sorted.glyphs,
   };
 }
 
-function arrangeLensLiving(books, lens, activeTags, near) {
-  const nearMember = near && nearMemberOf(books, activeTags, near);
-  const { members, glyphs } = sortIntoLensDistricts(
-    books, lens, activeTags, new Set(nearMember?.books.map((book) => book.id) ?? []),
+function arrangeLensLiving(books, lens, activeTags, near, queryIds, timeYear) {
+  const nearMember = near && nearMemberOf(books, activeTags, near, queryIds);
+  const sorted = sortIntoLensDistricts(
+    books, lens, activeTags, new Set(nearMember?.books.map((book) => book.id) ?? []), queryIds,
   );
+  const { members, parked } = applyTimeSlider(sorted.members, lens, timeYear);
   if (nearMember) members.unshift(nearMember);
-  return composeTowerDistricts(books, [], members, glyphs);
+  const arrangement = composeTowerDistricts(books, [], members, sorted.glyphs);
+  return { ...arrangement, slots: [...arrangement.slots, ...parkSlots(parked)] };
+}
+
+// Year lens shelves read in finish order. When the time slider is set, years
+// after that year stay off the plane and their books wait under the grid.
+function applyTimeSlider(members, lens, timeYear) {
+  if (lens !== LENSES.year) return { members, parked: [] };
+  const parked = [];
+  const next = [];
+  for (const member of members) {
+    const risen = [];
+    for (const book of member.books) {
+      if (isWaitingYear(book, timeYear)) parked.push(book);
+      else risen.push(book);
+    }
+    if (member.id.startsWith('year-')) {
+      const year = Number(member.id.slice(5));
+      if (timeYear !== undefined && year > timeYear) continue;
+      next.push({ ...member, books: [...risen].sort(compareByFinishOrder), isRanked: true });
+      continue;
+    }
+    // A filter may have sent a later-year book to Off topic. It still waits
+    // under the grid. An empty Off topic shelf is left off the plane.
+    if (member.id === OFF_TOPIC_DISTRICT && risen.length === 0) continue;
+    next.push({ ...member, books: risen });
+  }
+  parked.sort(compareByFinishOrder);
+  return { members: next, parked };
 }
 
 function composeTowerDistricts(books, towerBooks, members, glyphs) {
@@ -92,19 +133,29 @@ function composeTowerDistricts(books, towerBooks, members, glyphs) {
   };
 }
 
-function nearMemberOf(books, activeTags, { anchorId, bookIds }) {
+function nearMemberOf(books, activeTags, near, queryIds) {
   const byId = new Map(books.map((book) => [book.id, book]));
-  const anchor = byId.get(anchorId);
+  const anchorIds = anchorIdsOf(near);
+  const anchors = anchorIds.map((id) => byId.get(id)).filter(Boolean);
+  const anchorIdSet = new Set(anchorIds);
   const carriesActiveTag = (book) => activeTags.length === 0 || book.tagging.tags.some((tag) => activeTags.includes(tag.slug));
-  const near = bookIds.map((id) => byId.get(id)).filter((book) => book && book.id !== anchorId && carriesActiveTag(book));
+  const nearby = near.bookIds.map((id) => byId.get(id)).filter((book) => (
+    book && !anchorIdSet.has(book.id) && carriesActiveTag(book) && passesQuery(book, queryIds)
+  ));
+  const name = near.name ?? `Near ${anchors[0]?.title ?? ''}`;
   return {
-    id: NEAR_DISTRICT, kind: DISTRICT_KINDS.near, order: activeTags.length + 1, name: `Near ${anchor.title}`,
-    books: [anchor, ...near], isRanked: true,
+    id: NEAR_DISTRICT, kind: DISTRICT_KINDS.near, order: activeTags.length + 1, name,
+    books: [...anchors, ...nearby], isRanked: true,
   };
 }
 
+function anchorIdsOf(near) {
+  if (Array.isArray(near.anchorIds) && near.anchorIds.length > 0) return near.anchorIds;
+  return near.anchorId !== undefined ? [near.anchorId] : [];
+}
+
 // nearIds: books already on the Near district, which no other district takes.
-function sortIntoDistricts(books, activeTags, nearIds) {
+function sortIntoDistricts(books, activeTags, nearIds, queryIds) {
   const members = new Map([
     ...activeTags.map((slug) => [slug, { id: slug, kind: DISTRICT_KINDS.tag, order: activeTags.indexOf(slug), books: [] }]),
     [OFF_TOPIC_DISTRICT, { id: OFF_TOPIC_DISTRICT, kind: DISTRICT_KINDS.offTopic, order: activeTags.length, books: [] }],
@@ -115,6 +166,10 @@ function sortIntoDistricts(books, activeTags, nearIds) {
     const matched = matchingTags(book, activeTags);
     if (matched.length > 1) glyphs.set(book.id, matched);
     if (nearIds.has(book.id)) continue;
+    if (!passesQuery(book, queryIds)) {
+      members.get(OFF_TOPIC_DISTRICT).books.push(book);
+      continue;
+    }
     if (matched.length > 0) members.get(matched[0]).books.push(book);
     else if (book.tagging.placement === PLACEMENT.offTopic) members.get(OFF_TOPIC_DISTRICT).books.push(book);
     else towerBooks.push(book);
@@ -122,13 +177,14 @@ function sortIntoDistricts(books, activeTags, nearIds) {
   return { members: [...members.values()], towerBooks, glyphs };
 }
 
-function sortIntoLensDistricts(books, lens, activeTags, nearIds) {
+function sortIntoLensDistricts(books, lens, activeTags, nearIds, queryIds) {
   const catalog = lensCatalog(lens, books);
   const members = catalog.districts.map((district, order) => ({
     id: district.id, kind: DISTRICT_KINDS.lens, order, name: district.name, books: [],
   }));
   const byId = new Map(members.map((member) => [member.id, member]));
-  if (activeTags.length > 0) {
+  const needsOffTopic = activeTags.length > 0 || Boolean(queryIds);
+  if (needsOffTopic) {
     members.push({
       id: OFF_TOPIC_DISTRICT, kind: DISTRICT_KINDS.offTopic, order: members.length, name: 'Off topic', books: [],
     });
@@ -140,7 +196,7 @@ function sortIntoLensDistricts(books, lens, activeTags, nearIds) {
   for (const book of books) {
     const matched = matchingTags(book, activeTags);
     if (nearIds.has(book.id)) continue;
-    if (activeTags.length > 0 && matched.length === 0) {
+    if (!passesQuery(book, queryIds) || (activeTags.length > 0 && matched.length === 0)) {
       byId.get(OFF_TOPIC_DISTRICT).books.push(book);
       continue;
     }
@@ -150,6 +206,10 @@ function sortIntoLensDistricts(books, lens, activeTags, nearIds) {
     member.books.push(book);
   }
   return { members, glyphs };
+}
+
+function passesQuery(book, queryIds) {
+  return !queryIds || queryIds.has(book.id);
 }
 
 function matchingTags(book, activeTags) {

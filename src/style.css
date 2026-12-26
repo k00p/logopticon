@@ -75,15 +75,41 @@ html, body {
 }
 .lcars-tags-toggle.is-active { background: var(--lcars-gold); }
 .lcars-motion-toggle { background: var(--lcars-lilac); }
+.lcars-sound-toggle { background: var(--lcars-lilac); }
 .lcars-position { font-size: 12px; color: var(--lcars-amber); white-space: nowrap; min-width: 150px; text-align: right; }
+.lcars-row-time { flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.lcars-row-time[hidden] { display: none; }
+.lcars-time-slider { display: flex; align-items: center; gap: 8px; flex: 1 1 16rem; min-inline-size: 0; }
+.lcars-time-slider .lcars-tag { display: inline-flex; align-items: center; }
+.lcars-time-input {
+  flex: 1; min-inline-size: 0; accent-color: var(--lcars-gold); min-block-size: 28px;
+}
+.lcars-time-year, .lcars-undated-count {
+  margin: 0; font-size: 15px; color: var(--text-warm); white-space: nowrap;
+}
+.lcars-undated-count { color: var(--lcars-gold); }
+.lcars-row-query { flex-wrap: wrap; align-items: stretch; }
+.lcars-query { display: flex; align-items: stretch; min-inline-size: 0; flex: 1 1 16rem; }
+.lcars-query .lcars-tag { display: inline-flex; align-items: center; border-radius: 10px 0 0 10px; }
+.lcars-query-input {
+  flex: 1; min-inline-size: 0; font: 15px var(--font-lcars); color: var(--text-warm);
+  background: var(--lcars-black); border: 1px solid var(--lcars-lavender); border-left: 0;
+  border-radius: 0 10px 10px 0; padding: 6px 10px;
+}
+.lcars-query-input::placeholder { color: var(--lcars-lilac); }
+.lcars-query-readout {
+  margin: 0; flex: 1 1 16rem; min-inline-size: 0; font-size: 14px; line-height: 1.3;
+  color: var(--text-warm); overflow-wrap: anywhere;
+}
 
 #detail-card {
   position: fixed; right: 16px; top: 16px; width: min(380px, 40vw);
   background: var(--lcars-black); border-left: 14px solid var(--lcars-lavender);
   border-radius: 0 18px 18px 0; padding: 12px 16px 14px; opacity: 0.95;
 }
-.card-bar { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid var(--lcars-amber); padding-bottom: 6px; margin-bottom: 8px; }
+.card-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid var(--lcars-amber); padding-bottom: 6px; margin-bottom: 8px; }
 .card-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.15; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .card-find-near { font: 600 13px var(--font-lcars); text-transform: uppercase; background: var(--lcars-lilac); color: var(--lcars-black); border: 0; border-radius: 12px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
 .card-close { font: 600 13px var(--font-lcars); text-transform: uppercase; background: var(--lcars-amber); color: var(--lcars-black); border: 0; border-radius: 12px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
 .card-fields { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
@@ -159,7 +185,7 @@ html[data-motion='reduce'] .startup-bar::after { inline-size: 100%; opacity: 0.6
 
 /* Input device: fingers need bigger targets, and keyboard hints make no sense. */
 @media (pointer: coarse) {
-  .lcars-modes button, .lcars-drawer-toggle, .card-close, .card-find-near { min-block-size: 44px; min-inline-size: 44px; }
+  .lcars-modes button, .lcars-drawer-toggle, .card-close, .card-find-near, .lcars-query-input, .lcars-time-input, .lcars-anchor-toggle { min-block-size: 44px; min-inline-size: 44px; }
   .mode-key, .hint-keys, #reticle { display: none !important; }
   .hint-touch { display: inline; }
   body[data-camera-mode='walk'] #thumbstick { display: block; }
@@ -181,6 +207,12 @@ html[data-motion='reduce'] .startup-bar::after { inline-size: 100%; opacity: 0.6
   .lcars-elbow { padding: 0; inline-size: 12px; border-radius: 14px 0 0 14px; }
   .lcars-elbow span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .lcars-row-controls { flex-wrap: wrap; gap: 6px; }
+  .lcars-row-query { flex-basis: 100%; }
+  /* column-reverse keeps the Layout buttons at the bottom. A lower order puts
+     the Time row under those buttons, matching the decision note. */
+  .lcars-row-time { flex-basis: 100%; order: -1; }
+  .lcars-query { flex-basis: 100%; }
+  .lcars-query-readout { flex-basis: 100%; }
   .lcars-modes { flex: 1; }
   .lcars-layouts {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -238,7 +270,7 @@ html[data-motion='reduce'] .startup-bar::after { inline-size: 100%; opacity: 0.6
 }
 
 /* Tag toggles (phase L2): a sheet above the panel, families first, other groups on demand. */
-#tag-picker, #edits {
+#tag-picker, #edits, #anchor-picker {
   position: fixed; left: 16px; bottom: calc(var(--panel-clearance, 88px) + 12px); z-index: 3;
   inline-size: min(440px, calc(100vw - 32px)); max-block-size: min(60dvh, calc(100dvh - var(--panel-clearance, 88px) - 40px));
   overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
@@ -267,16 +299,17 @@ html[data-motion='reduce'] .startup-bar::after { inline-size: 100%; opacity: 0.6
 .chip-order { font-size: 12px; }
 .chip-count { font-size: 12px; opacity: 0.75; }
 @media (pointer: coarse) {
-  .tag-chip, .tag-picker-clear, .tag-picker-close, .lcars-tags-toggle, .lcars-motion-toggle { min-block-size: 44px; min-inline-size: 44px; }
+  .tag-chip, .tag-picker-clear, .tag-picker-close, .lcars-tags-toggle, .lcars-motion-toggle, .lcars-sound-toggle, .anchor-pick, .anchor-picker-filter input { min-block-size: 44px; min-inline-size: 44px; }
   .tag-group summary { display: flex; align-items: center; min-block-size: 44px; margin-bottom: 0; }
 }
 @media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
-  #tag-picker, #edits {
+  #tag-picker, #edits, #anchor-picker {
     left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); inline-size: auto;
     bottom: calc(var(--panel-clearance, 80px) + 8px); max-block-size: min(55dvh, calc(100dvh - var(--panel-clearance, 80px) - 32px));
     border-left: 0; border-top: 10px solid var(--lcars-amber); border-radius: 18px;
   }
   body[data-tag-picker='open'] :is(#thumbstick, #lift) { display: none; }
+  body[data-anchor-picker='open'] :is(#thumbstick, #lift) { display: none; }
 }
 
 /* The anchor and its nearness slider (phase D1). */
@@ -299,6 +332,9 @@ html[data-motion='reduce'] .startup-bar::after { inline-size: 100%; opacity: 0.6
 .nearness-tags { margin-top: 8px; }
 .tag-chip.is-static { cursor: default; font-size: 13px; padding: 2px 8px; }
 .nearness-hint { margin: 8px 0 0; font-size: 12px; color: var(--lcars-lilac); }
+/* The Anchor sheet sits on the same left edge as Near. Hide Near while the
+   sheet is open so a series or author can be picked without dropping first. */
+body[data-anchor-picker='open'] #nearness { display: none; }
 @media (pointer: coarse) {
   .nearness-drop { min-block-size: 44px; }
   .nearness-slider input { min-block-size: 44px; }
@@ -310,6 +346,21 @@ html[data-motion='reduce'] .startup-bar::after { inline-size: 100%; opacity: 0.6
   }
   .nearness-hint, .nearness-tags { display: none; }
   body[data-tag-picker='open'] #nearness { display: none; }
+  body[data-anchor-picker='open'] #nearness { display: none; }
+}
+
+/* Series and author anchor picker (LOG-DISC-005). */
+.anchor-picker-filter { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; margin: 8px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--lcars-lavender); }
+.anchor-picker-filter input {
+  font: 15px var(--font-lcars); color: var(--text-warm); background: var(--lcars-black); border: 2px solid var(--lcars-plum);
+  border-radius: 10px; padding: 6px 8px;
+}
+.anchor-picker-group { margin-top: 8px; }
+.anchor-picker-group h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--lcars-lavender); }
+.anchor-picker-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.anchor-pick {
+  font: 600 14px var(--font-lcars); letter-spacing: 0.03em; color: var(--text-warm); background: transparent;
+  border: 2px solid var(--lcars-plum); border-radius: 14px; padding: 4px 10px; cursor: pointer;
 }
 
 /* Pool candidates (phase D2): the card's Audible link. */

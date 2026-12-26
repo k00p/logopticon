@@ -1,6 +1,6 @@
 # Logopticon
 
-Logopticon is a synthwave 3D Akashic plane for reading history. Fly through a library of books rendered with Three.js and D3. The plane has Tower and Radial layouts, five lenses (Rating, Year, Narrator, Format, and Status) plus Tags, tag filtering, an inspect panel, and reduced-motion support.
+Logopticon is a synthwave 3D Akashic plane for reading history. Fly through a library of books rendered with Three.js and D3. The plane has Tower and Radial layouts, five lenses (Rating, Year, Narrator, Format, and Status) plus Tags, a query box, a Year-lens time slider, a scan beam over unread books, series and author anchors, optional Web Audio chirps with a mute control, an inspect panel, and reduced-motion support.
 
 Live fixture demo: [https://k00p.github.io/logopticon/](https://k00p.github.io/logopticon/)
 
@@ -19,6 +19,8 @@ The clips below use the invented 108-work fixture library, not a personal collec
 **Tags.** Pick a tag in the Tags panel and the floor paints a district for it. Matching shelves rise and their books swim over.
 
 ![Tag lenses](docs/media/tag-lenses.gif)
+
+**Query box, time slider, scan beam, and anchors.** Type into the Query field to filter by title, author, series, or tag with a plain-language readout. Switch to the Year lens to scrub through your reading history with the time slider. Press `S` in booth or orbit, or the Scan button, to sweep a beam across unread `want` and `owned-unread` books. Open a book card (or the Anchor picker) to anchor a book, series, or author and pull matching works and near books into the Near district.
 
 ## Quick Start
 
@@ -96,8 +98,9 @@ The bake writes `public/library.json`. That file is generated and gitignored.
 | Double-click a book | Dolly down and stand in front of its shelf |
 | `Enter` (walk) | Pull the book under the center reticle |
 | `Esc`, click again, or **Put back** | Put the book back |
+| `S` in booth or orbit, or the Scan button | Sweep the scan beam across unread `want` and `owned-unread` books. In walk, `S` walks backward |
 
-Tower and Radial change the floor geometry. Tags, Rating, Year, Narrator, Format, and Status regroup the plane. Tag toggles filter who stands in a district. The inspect panel shows the current book, counts, and layout. `prefers-reduced-motion` and the panel Motion control turn dollies and pulls into cuts.
+Tower and Radial change the floor geometry. Tags, Rating, Year, Narrator, Format, and Status regroup the plane. Tag toggles and the Query box filter who stands in a district. The Year lens adds a time slider, and the Anchor picker (or the book card's **Find near**, **Series**, and **Author** buttons) gathers related works into the Near district. The inspect panel shows the current book, counts, and layout. `prefers-reduced-motion` and the panel Motion control turn dollies and pulls into cuts, and the Sound control mutes or unmutes audio chirps.
 
 ## Tests
 

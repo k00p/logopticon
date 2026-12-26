@@ -224,8 +224,7 @@ test('the composition root wires the Motion control to the shared preference', (
 
 test('on a phone the Motion control is at least 44 px', () => {
   const coarse = [...css.matchAll(/@media \(pointer: coarse\) \{([^@]*?)\n\}/g)].map((match) => match[1]).join('\n');
-  const rule = coarse.match(/\.lcars-tags-toggle, \.lcars-motion-toggle \{([^}]*)\}/)?.[1]
-    ?? coarse.match(/\.lcars-motion-toggle \{([^}]*)\}/)?.[1]
+  const rule = coarse.match(/\.lcars-motion-toggle[^{]*\{([^}]*)\}/)?.[1]
     ?? '';
   const block = Number(rule.match(/min-block-size: (\d+)px/)?.[1]);
   const inline = Number(rule.match(/min-inline-size: (\d+)px/)?.[1]);

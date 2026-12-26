@@ -1,8 +1,9 @@
 // Moves every book from the current arrangement to the next one. A view is
-// the layout, the lens, the toggled tags in toggle order, and the anchor's
-// near books (phase D1) if an anchor is set. The radial floor ignores tags
-// and the anchor on the Tags lens; toggling a tag or setting an anchor brings
-// the tower back. A v1 lens keeps the current Tower or Radial geometry.
+// the layout, the lens, the toggled tags in toggle order, the committed
+// query ids (LOG-UI-006), and the anchor's near books (phase D1) if an
+// anchor is set. The radial floor ignores tags, the query and the anchor on
+// the Tags lens; toggling a tag, committing a query or setting an anchor
+// brings the tower back. A v1 lens keeps the current Tower or Radial geometry.
 // Books school to their new shelves (layout/swarm.js) while the new shelves
 // rise from their portals; reduced motion cuts in one step. The current slot
 // of a book lives on the book itself (position, rotationY, bayId), which is
@@ -10,7 +11,8 @@
 
 import { planSwarm, placeSwarmBook } from '../layout/swarm.js';
 import { LAYOUTS } from '../layout/layouts.js';
-import { isLens, isLayoutLens, STARTING_LENS } from '../layout/lenses.js';
+import { isLens, isLayoutLens, LENSES, STARTING_LENS } from '../layout/lenses.js';
+import { clampTimeYear, latestDatedYearOf } from '../layout/time-slider.js';
 
 const SCENERY_SWAP_AT = 0.35;
 const RISE_SHARE = 0.4; // of the move, from the swap
@@ -29,6 +31,7 @@ export function standBooksAt(books, arrangement) {
 export class LayoutSwitcher {
   onViewChange = () => {};
   onArrangementChange = () => {};
+  onSettled = () => {};
   #books;
   #world;
   #arrange;
@@ -67,7 +70,15 @@ export class LayoutSwitcher {
 
   switchLens(lens) {
     if (!isLens(lens)) throw new Error(`Unknown lens "${lens}"`);
-    this.#show({ ...this.view, lens });
+    const timeYear = lens === LENSES.year
+      ? (this.view.timeYear ?? latestDatedYearOf(this.#books))
+      : this.view.timeYear;
+    this.#show({ ...this.view, lens, timeYear });
+  }
+
+  setTimeYear(year) {
+    const timeYear = clampTimeYear(year, this.#books);
+    this.#show({ ...this.view, lens: LENSES.year, timeYear });
   }
 
   toggleTag(slug) {
@@ -77,7 +88,7 @@ export class LayoutSwitcher {
     this.#show({ ...this.view, layout, activeTags: next });
   }
 
-  // near: { anchorId, bookIds, minimum }, bookIds nearest first (discovery/nearness.js).
+  // near: { anchorId, anchorIds, bookIds, minimum, name }, bookIds nearest first (discovery/nearness.js).
   setAnchor(near) {
     const layout = isLayoutLens(this.view.lens) ? this.view.layout : LAYOUTS.tower;
     this.#show({ ...this.view, layout, near });
@@ -89,6 +100,16 @@ export class LayoutSwitcher {
 
   clearTags() {
     this.#show({ ...this.view, activeTags: [] });
+  }
+
+  // queryIds: Set of matching book ids, or undefined when no query is committed.
+  commitQuery(queryIds) {
+    const layout = queryIds && !isLayoutLens(this.view.lens) ? LAYOUTS.tower : this.view.layout;
+    this.#show({ ...this.view, layout, queryIds });
+  }
+
+  clearQuery() {
+    this.#show({ ...this.view, queryIds: undefined });
   }
 
   update(seconds) {
@@ -126,18 +147,27 @@ export class LayoutSwitcher {
       this.#finish();
       return;
     }
+    // Visibility follows the destination slot, so a rising book is drawn
+    // during the swarm and a book headed for parking hides at once.
+    this.#books.forEach((book, index) => {
+      book.bayId = arrangement.slots[index].bayId;
+    });
+    this.#world.bookMeshes.refresh();
     this.#move = { swarm: planSwarm(from, arrangement.slots), elapsed: 0, sceneryShown: false };
   }
 
-  #arrangementOf({ layout, activeTags, near, lens = STARTING_LENS }) {
-    const anchorKey = near ? `@${near.anchorId}:${near.bookIds.join(',')}` : '';
+  #arrangementOf({ layout, activeTags, near, lens = STARTING_LENS, queryIds, timeYear }) {
+    const anchorIds = near ? (near.anchorIds ?? [near.anchorId]) : [];
+    const anchorKey = near ? `@${anchorIds.join('+')}:${near.bookIds.join(',')}:${near.name ?? ''}` : '';
+    const queryKey = queryIds ? `?${[...queryIds].sort((a, b) => a - b).join(',')}` : '';
     const lensKey = lens ?? STARTING_LENS;
+    const timeKey = lensKey === LENSES.year && timeYear !== undefined ? `#${timeYear}` : '';
     const radialIgnoresTags = layout === LAYOUTS.radial && !isLayoutLens(lensKey);
     const key = radialIgnoresTags
       ? `${layout}:${lensKey}`
-      : `${layout}:${lensKey}:${activeTags.join('|')}${anchorKey}`;
+      : `${layout}:${lensKey}:${activeTags.join('|')}${anchorKey}${queryKey}${timeKey}`;
     const arrangement = this.#arrangements.get(key) ?? this.#arrange(layout, {
-      books: this.#books, activeTags, near, lens: lensKey,
+      books: this.#books, activeTags, near, lens: lensKey, queryIds, timeYear,
     });
     this.#arrangements.delete(key);
     this.#arrangements.set(key, arrangement);
@@ -150,5 +180,6 @@ export class LayoutSwitcher {
     standBooksAt(this.#books, this.arrangement);
     this.#world.showScenery(this.arrangement);
     this.#world.bookMeshes.refresh();
+    this.onSettled();
   }
 }

@@ -9,6 +9,7 @@ import { bookColorOf } from './book-color.js';
 import { bookMatrixOf } from './book-matrix.js';
 import { BOOK } from '../layout/dimensions.js';
 import { appearanceOf, FORMS, MARKS } from '../library/book-appearance.js';
+import { isParkedBook } from '../layout/time-slider.js';
 
 const BOOK_GEOMETRY = new THREE.BoxGeometry(BOOK.thickness, BOOK.height, BOOK.depth);
 const EDGE_POSITIONS = new THREE.EdgesGeometry(BOOK_GEOMETRY).attributes.position.array;
@@ -42,11 +43,15 @@ export function createBookMeshes(books) {
     pickingMesh: picking.mesh,
     bookAtInstance: (instanceId) => books[instanceId],
     refresh() {
-      filled.write(hidden);
-      hollow.write(hidden);
-      marks.forEach((mark) => mark.write());
-      glyphs.write(hidden);
-      picking.write();
+      const hiddenNow = hiddenIdsOf(books, hidden);
+      filled.write(hiddenNow);
+      hollow.write(hiddenNow);
+      hollowBooks.forEach((book) => {
+        hollow.setVisible(hollow.indexOf.get(book.id), book, !hiddenNow.has(book.id));
+      });
+      marks.forEach((mark) => mark.write(hiddenNow));
+      glyphs.write(hiddenNow);
+      picking.write(hiddenNow);
     },
     // colors: Map of book id to the glyph's THREE.Color; books not in it carry none.
     showGlyphs(colors) {
@@ -57,7 +62,7 @@ export function createBookMeshes(books) {
       else hidden.add(book.id);
       if (filled.indexOf.has(book.id)) filled.setVisible(filled.indexOf.get(book.id), book, isVisible);
       if (hollow.indexOf.has(book.id)) hollow.setVisible(hollow.indexOf.get(book.id), book, isVisible);
-      glyphs.write(hidden);
+      glyphs.write(hiddenIdsOf(books, hidden));
     },
     // A copy of the book's glyph to carry on its pulled copy, or undefined.
     glyphCopyOf(book) {
@@ -142,15 +147,18 @@ function createMarkMesh(books, mark) {
   const shape = MARK_SHAPES[mark];
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(...shape.size), new THREE.MeshBasicMaterial({ color: shape.color }), books.length);
   const lift = new THREE.Matrix4().makeTranslation(0, shape.offsetY, 0);
-  const write = () => {
-    books.forEach((book, index) => mesh.setMatrixAt(index, bookMatrixOf(book).multiply(lift)));
+  const hiddenMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+  const write = (hiddenIds = new Set()) => {
+    books.forEach((book, index) => {
+      mesh.setMatrixAt(index, hiddenIds.has(book.id) ? hiddenMatrix : bookMatrixOf(book).multiply(lift));
+    });
     mesh.instanceMatrix.needsUpdate = true;
   };
   write();
   return { mesh, write };
 }
 
-// The multi-tag glyph: a small diamond
+// The multi-tag glyph (docs/tags-vocabulary.md, decision 5): a small diamond
 // on the spine of a book that carries more than one toggled tag.
 const GLYPH_GEOMETRY = new THREE.BoxGeometry(0.026, 0.026, 0.008).rotateZ(Math.PI / 4);
 const GLYPH_OFFSET = new THREE.Matrix4().makeTranslation(0, BOOK.height / 2 - 0.035, BOOK.depth / 2 + 0.005);
@@ -190,12 +198,23 @@ function createGlyphMesh(books) {
 
 function createPickingMesh(books) {
   const mesh = new THREE.InstancedMesh(BOOK_GEOMETRY, new THREE.MeshBasicMaterial({ visible: false }), books.length);
-  const write = () => {
-    books.forEach((book, index) => mesh.setMatrixAt(index, bookMatrixOf(book)));
+  const hiddenMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+  const write = (hiddenIds = new Set()) => {
+    books.forEach((book, index) => {
+      mesh.setMatrixAt(index, hiddenIds.has(book.id) ? hiddenMatrix : bookMatrixOf(book));
+    });
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
   };
   write();
   return { mesh, write };
+}
+
+function hiddenIdsOf(books, pulledIds) {
+  const hiddenIds = new Set(pulledIds);
+  for (const book of books) {
+    if (isParkedBook(book)) hiddenIds.add(book.id);
+  }
+  return hiddenIds;
 }
 

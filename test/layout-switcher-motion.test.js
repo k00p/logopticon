@@ -93,3 +93,56 @@ test('with reduced motion a lens change lands in one step', () => {
   assert.equal(layouts.isMoving, false);
   assert.deepEqual(books[0].position, [4, 0, 0]);
 });
+
+test('with reduced motion a time slider year change lands in one step', () => {
+  const books = [
+    { id: 0, position: [0, 0, 0], rotationY: 0, bayId: 'bay-0', dateFinished: '2023-01-01' },
+    { id: 1, position: [0, 0, 0], rotationY: 0, bayId: 'bay-1', dateFinished: '2024-01-01' },
+  ];
+  const world = fakeWorld();
+  const arrange = (layout, { lens, timeYear } = {}) => ({
+    layout,
+    lens,
+    slots: books.map((book) => ({
+      position: [timeYear === 2023 ? 3 : 6, 0, 0], rotationY: 0, bayId: `bay-${book.id}`,
+    })),
+    camp: {},
+    focus: {},
+  });
+  standBooksAt(books, arrange(LAYOUTS.tower, { lens: LENSES.tags }));
+  const layouts = new LayoutSwitcher({
+    books,
+    world,
+    arrange,
+    startingView: { layout: LAYOUTS.tower, activeTags: [], lens: LENSES.tags },
+    isMotionReduced: () => true,
+  });
+  layouts.switchLens(LENSES.year);
+  assert.equal(layouts.view.timeYear, 2024);
+  layouts.setTimeYear(2023);
+  assert.equal(layouts.isMoving, false);
+  assert.deepEqual(books[0].position, [3, 0, 0]);
+});
+
+test('onSettled fires when a swarm finishes and when reduced motion lands in one step', () => {
+  const moving = setup();
+  let movingSettled = 0;
+  moving.layouts.onSettled = () => {
+    movingSettled += 1;
+  };
+  moving.layouts.switchTo(LAYOUTS.radial);
+  assert.equal(movingSettled, 0);
+  moving.layouts.update(10);
+  assert.equal(moving.layouts.isMoving, false);
+  assert.equal(movingSettled, 1);
+
+  const reduced = setup({ reduced: true });
+  let reducedSettled = 0;
+  reduced.layouts.onSettled = () => {
+    reducedSettled += 1;
+  };
+  reduced.layouts.switchTo(LAYOUTS.radial);
+  assert.equal(reducedSettled, 1);
+  reduced.layouts.switchTo(LAYOUTS.radial);
+  assert.equal(reducedSettled, 1);
+});

@@ -1,4 +1,4 @@
-// The tag vocabulary from data/tag-vocabulary.json.
+// The tag vocabulary from data/tag-vocabulary.json (decided in docs/tags-vocabulary.md).
 
 export const FAMILY_GROUP = 'family';
 export const FORMAT_GROUP = 'format';

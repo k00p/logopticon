@@ -21,8 +21,10 @@ const PLUS_LABELS = Object.freeze({
 const AUDIBLE_LINK = /^https:\/\/www\.audible\.com\//;
 
 // describeTags(book) returns { tags, mix, catalogIds, nearness? } text lines for the book's baked tags.
-// onFindNear(book) makes the book the anchor for discovery (phase D1); onEdit(book) opens its edits (phase E1).
-export function createDetailCard(root, { onClose, onFindNear, onEdit, describeTags }) {
+// onFindNear(book) makes the book the anchor for discovery (phase D1).
+// onFindNearSeries(book) and onFindNearAuthor(book) anchor the book's series or author (series and author anchors).
+// onEdit(book) opens its edits (phase E1).
+export function createDetailCard(root, { onClose, onFindNear, onFindNearSeries, onFindNearAuthor, onEdit, describeTags }) {
   root.hidden = true;
   let armTimer;
   // On small screens the card can cover the book just tapped. Until a double tap
@@ -41,7 +43,7 @@ export function createDetailCard(root, { onClose, onFindNear, onEdit, describeTa
       title.style.textShadow = cssColor ? `0 0 10px ${cssColor}` : '';
     },
     show(book) {
-      root.replaceChildren(header(book, { onClose, onFindNear, onEdit }), fields(book, describeTags(book)));
+      root.replaceChildren(header(book, { onClose, onFindNear, onFindNearSeries, onFindNearAuthor, onEdit }), fields(book, describeTags(book)));
       armAfterDoubleTapWindow();
       root.hidden = false;
     },
@@ -51,18 +53,29 @@ export function createDetailCard(root, { onClose, onFindNear, onEdit, describeTa
   };
 }
 
-function header(book, { onClose, onFindNear, onEdit }) {
+function header(book, { onClose, onFindNear, onFindNearSeries, onFindNearAuthor, onEdit }) {
   const bar = element('div', 'card-bar');
   const title = element('h2', 'card-title', book.title);
-  const findNear = button('card-find-near', 'Find near', () => onFindNear(book));
-  const edit = button('card-find-near card-edit', 'Edit', () => onEdit(book));
-  bar.append(title, findNear, edit, button('card-close', 'Put back', onClose));
+  const actions = element('div', 'card-actions');
+  actions.append(namedButton('card-find-near', 'Find near', 'Find near this book', () => onFindNear(book)));
+  if (book.series && onFindNearSeries) {
+    actions.append(namedButton('card-find-near', 'Series', 'Find near this series', () => onFindNearSeries(book)));
+  }
+  if (book.author && onFindNearAuthor) {
+    actions.append(namedButton('card-find-near', 'Author', 'Find near this author', () => onFindNearAuthor(book)));
+  }
+  actions.append(
+    namedButton('card-find-near card-edit', 'Edit', 'Edit this book', () => onEdit(book)),
+    namedButton('card-close', 'Put back', 'Put back', onClose),
+  );
+  bar.append(title, actions);
   return bar;
 }
 
-function button(className, text, onClick) {
+function namedButton(className, text, label, onClick) {
   const node = element('button', className, text);
   node.type = 'button';
+  node.setAttribute('aria-label', label);
   node.addEventListener('click', onClick);
   return node;
 }

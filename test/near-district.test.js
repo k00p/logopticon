@@ -53,6 +53,15 @@ test('the near district comes first, and tag districts keep their toggle order a
   for (let i = 1; i < districts.length; i += 1) assert.ok(districts[i].angle0 >= districts[i - 1].angle1 - 1e-9);
 });
 
+test('a series anchor stands every member in Near, then the near books', () => {
+  const seriesNear = { anchorIds: [2, 6], bookIds: [10, 5], name: 'Near series Lantern Cycle' };
+  const arrangement = arrange(LAYOUTS.tower, { books, activeTags: [], near: seriesNear });
+  const district = arrangement.districts.find((d) => d.id === NEAR_DISTRICT);
+  assert.equal(district.name, 'Near series Lantern Cycle');
+  assert.equal(district.workCount, 4);
+  for (const id of [2, 6, 10, 5]) assert.equal(districtOf(arrangement, id), NEAR_DISTRICT, `book ${id}`);
+});
+
 test('the radial floor ignores the anchor', () => {
   const plain = arrange(LAYOUTS.radial, { books, activeTags: [] });
   const anchored = arrange(LAYOUTS.radial, { books, activeTags: [], near });

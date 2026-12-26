@@ -15,9 +15,11 @@ export const LAYOUTS = Object.freeze({ tower: 'tower', radial: 'radial' });
 export const STARTING_LAYOUT = LAYOUTS.tower;
 
 const ARRANGERS = Object.freeze({
-  [LAYOUTS.tower]: ({ books, activeTags, near, lens }) => arrangeLiving(books, activeTags, near, lens),
-  [LAYOUTS.radial]: ({ books, activeTags, near, lens }) => {
-    if (isLayoutLens(lens)) return arrangeRadialLens(books, lens, activeTags, near);
+  [LAYOUTS.tower]: ({ books, activeTags, near, lens, queryIds, timeYear }) => (
+    arrangeLiving(books, activeTags, near, lens, queryIds, timeYear)
+  ),
+  [LAYOUTS.radial]: ({ books, activeTags, near, lens, queryIds, timeYear }) => {
+    if (isLayoutLens(lens)) return arrangeRadialLens(books, lens, activeTags, near, queryIds, timeYear);
     const world = layOutWorld(books);
     return { ...world, focus: { x: 0, y: 0, z: 0, height: 0 }, districts: [], glyphs: new Map() };
   },
@@ -25,11 +27,12 @@ const ARRANGERS = Object.freeze({
 
 // Returns { camp, focus, bays, regions, slots, districts, glyphs, floors? }, with slots in book-id order.
 // glyphs maps a book id to the toggled tags it carries, when it carries two or more.
-// near is { anchorId, bookIds } (bookIds nearest first) or undefined.
-export function arrange(layout, { books, activeTags = [], near, lens = STARTING_LENS }) {
+// near is { anchorId, anchorIds, bookIds, name } (bookIds nearest first) or undefined.
+// queryIds is a Set of book ids that match the committed query, or undefined.
+export function arrange(layout, { books, activeTags = [], near, lens = STARTING_LENS, queryIds, timeYear }) {
   const arranger = ARRANGERS[layout];
   if (!arranger) throw new Error(`Unknown layout "${layout}"`);
-  const arrangement = arranger({ books, activeTags, near, lens });
+  const arrangement = arranger({ books, activeTags, near, lens, queryIds, timeYear });
   const byBook = new Map(arrangement.slots.map((slot) => [slot.bookId, slot]));
   return { layout, lens, ...arrangement, slots: books.map((book) => byBook.get(book.id)) };
 }

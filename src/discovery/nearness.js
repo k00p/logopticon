@@ -30,14 +30,15 @@ const DNF_ECHO_FLOOR = 0.6;
 
 // Returns [{ bookId, score, dnfEcho? }] for every other book with a score above 0, nearest first.
 // dnfEcho, on candidates only: { bookId, score } of the nearest offered book that was not finished, when very near.
-export function rankByNearness(anchor, books, tagVocabulary) {
+// excludeIds: books that belong to a series or author anchor, left out of the ranked list.
+export function rankByNearness(anchor, books, tagVocabulary, excludeIds = new Set()) {
   const vocabulary = new Map(tagVocabulary.map((tag) => [tag.slug, tag]));
   const fromAnchor = scorerFrom(anchor, vocabulary);
   const statusById = new Map(books.map((book) => [book.id, book.status]));
   const isUnfinished = (entry) => Number(!FINISHED_STATUSES.has(statusById.get(entry.bookId)));
   const fromDropped = books.filter((book) => book.recommendation?.verdict === DNF_VERDICT).map((book) => ({ book, score: scorerFrom(book, vocabulary) }));
   return books
-    .filter((book) => book.id !== anchor.id)
+    .filter((book) => book.id !== anchor.id && !excludeIds.has(book.id))
     .map((book) => withDnfEcho({ bookId: book.id, score: fromAnchor(book) }, book, fromDropped))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || isUnfinished(b) - isUnfinished(a) || a.bookId - b.bookId);

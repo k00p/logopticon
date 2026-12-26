@@ -10,6 +10,7 @@ import { bookColorOf } from '../scene/book-color.js';
 import { bookMatrixOf } from '../scene/book-matrix.js';
 import { isFilled } from '../library/book-appearance.js';
 import { isTypingTarget } from '../ui/typing-target.js';
+import { isParkedBook } from '../layout/time-slider.js';
 
 const CLICK_SLOP_PIXELS = 5;
 const TOUCH_PICK_RADIUS_PIXELS = 18; // a fingertip is wider than a spine
@@ -63,6 +64,7 @@ export class BookInspector {
   }
 
   pull(book) {
+    if (!book || isParkedBook(book)) return;
     this.putBack();
     this.#bookMeshes.setBookVisible(book, false);
     const proxy = createPulledProxy(book);
@@ -105,7 +107,7 @@ export class BookInspector {
   doubleTap(point) {
     this.putBack();
     const book = this.#bookNear(this.#toPointer(point.x, point.y));
-    if (book) this.#onStandBefore(book);
+    if (book && !isParkedBook(book)) this.#onStandBefore(book);
   }
 
   #toPointer(clientX, clientY) {
@@ -118,8 +120,12 @@ export class BookInspector {
 
   #bookAt(pointer) {
     this.#raycaster.setFromCamera(pointer, this.#camera);
-    const [hit] = this.#raycaster.intersectObject(this.#bookMeshes.pickingMesh);
-    return hit ? this.#bookMeshes.bookAtInstance(hit.instanceId) : undefined;
+    const hits = this.#raycaster.intersectObject(this.#bookMeshes.pickingMesh);
+    for (const hit of hits) {
+      const book = this.#bookMeshes.bookAtInstance(hit.instanceId);
+      if (book && !isParkedBook(book)) return book;
+    }
+    return undefined;
   }
 
   // The book under the fingertip: the exact spot first, then a ring around it,
@@ -133,7 +139,11 @@ export class BookInspector {
     for (let i = 0; i < TOUCH_PICK_DIRECTIONS; i += 1) {
       const angle = (i / TOUCH_PICK_DIRECTIONS) * 2 * Math.PI;
       this.#raycaster.setFromCamera(new THREE.Vector2(pointer.x + Math.cos(angle) * reach.x, pointer.y + Math.sin(angle) * reach.y), this.#camera);
-      const [hit] = this.#raycaster.intersectObject(this.#bookMeshes.pickingMesh);
+      const hits = this.#raycaster.intersectObject(this.#bookMeshes.pickingMesh);
+      const hit = hits.find((candidate) => {
+        const book = this.#bookMeshes.bookAtInstance(candidate.instanceId);
+        return book && !isParkedBook(book);
+      });
       if (hit && (!nearest || hit.distance < nearest.distance)) nearest = hit;
     }
     return nearest ? this.#bookMeshes.bookAtInstance(nearest.instanceId) : undefined;
@@ -154,7 +164,7 @@ export class BookInspector {
   #onDoubleClick(event) {
     if (this.#lastPointerType === 'touch') return;
     const book = this.#bookAt(this.#toPointer(event.clientX, event.clientY));
-    if (book) this.#onStandBefore(book);
+    if (book && !isParkedBook(book)) this.#onStandBefore(book);
   }
 
   #onKey(event) {

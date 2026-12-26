@@ -138,7 +138,7 @@ function yearCatalog(books) {
   };
 }
 
-function finishYearOf(book) {
+export function finishYearOf(book) {
   const match = String(book.dateFinished ?? '').trim().match(/^(\d{4})/);
   return match ? Number(match[1]) : undefined;
 }

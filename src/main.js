@@ -29,15 +29,29 @@ import { describeTagging, vocabularyLookup } from './tags/describe-tagging.js';
 import { chipGroupsOf } from './tags/tag-chips.js';
 import { createTagPicker } from './ui/tag-picker.js';
 import { createNearnessPanel } from './ui/nearness-panel.js';
+import { createAnchorPicker } from './ui/anchor-picker.js';
 import { createEditSheet } from './ui/edit-sheet.js';
 import { isTypingTarget } from './ui/typing-target.js';
 import { createEditQueue } from './edits/edit-queue.js';
 import { nearAtLeast, rankByNearness } from './discovery/nearness.js';
+import {
+  ANCHOR_KINDS, anchorCatalogOf, authorsOf, districtNameOf, membersOfAuthor, membersOfSeries, panelLabelOf, profileOf,
+} from './discovery/anchors.js';
 import { FORMAT_GROUP } from './tags/vocabulary.js';
 import { createThumbstick } from './ui/thumbstick.js';
 import { lockPageGestures } from './ui/page-lock.js';
 import { createSheetFocus } from './ui/sheet-focus.js';
 import { createMotionPreference } from './ui/motion-preference.js';
+import { createSound } from './ui/sound.js';
+import { createQueryCatalog, understandQuery } from './query/query-matcher.js';
+import { createQuerySession } from './query/query-session.js';
+import { createQueryBox } from './ui/query-box.js';
+import { NO_QUERY } from './ui/panel-readouts.js';
+import { createTimeSlider } from './ui/time-slider.js';
+import { LENSES, UNDATED_DISTRICT } from './layout/lenses.js';
+import { createScanBeam } from './scene/scan-beam.js';
+import { scanKeyStartsScan } from './scene/scan-sweep.js';
+import { ScanController } from './interaction/scan-controller.js';
 
 const MAX_FRAME_SECONDS = 0.1;
 const MODE_KEYS = Object.freeze({ Digit1: CAMERA_MODES.booth, Digit2: CAMERA_MODES.orbit, Digit3: CAMERA_MODES.walk });
@@ -47,6 +61,7 @@ const STARTING_NEAR_MINIMUM = 0.3;
 const DIMMED_SIGNALS = new Set(['avoid', 'penalty']);
 const OTHER_LAYOUT = Object.freeze({ [LAYOUTS.tower]: LAYOUTS.radial, [LAYOUTS.radial]: LAYOUTS.tower });
 const motionPreference = createMotionPreference();
+const sound = createSound();
 
 const startupScreen = createStartupScreen(document);
 start(startupScreen).catch((error) => {
@@ -75,22 +90,53 @@ async function start(startupScreen) {
   rig.resize(window.innerWidth, window.innerHeight);
   const inspector = new BookInspector({
     camera, element: renderer.domElement, scene: world.scene, bookMeshes: world.bookMeshes, isMotionReduced,
-    onStandBefore: (book) => rig.standBefore(layouts.arrangement.bays[book.bayId]),
+    onStandBefore: (book) => {
+      const bay = layouts.arrangement.bays[book.bayId];
+      if (bay) rig.standBefore(bay);
+    },
   });
+  const scanBeam = createScanBeam(books);
+  world.scene.add(scanBeam.object);
+  let scan;
   const panel = createLcarsPanel(document.getElementById('lcars-panel'), {
     counts: countsOf(library.books),
     onModeRequest: (mode) => rig.setMode(mode),
     onLayoutRequest: (layout) => layouts.switchTo(layout),
     onLensRequest: (lens) => layouts.switchLens(lens),
     onTagsRequest: () => setTagPickerOpen(!tagPicker.isOpen),
+    onAnchorRequest: () => setAnchorPickerOpen(!anchorPicker.isOpen),
     onEditsRequest: () => (editSheet.isOpen ? editSheet.setOpen(false) : openEdits(undefined)),
     onMotionRequest: () => motionPreference.toggle(),
+    onSoundRequest: () => sound.toggle(),
+    onScanRequest: () => scan.request({ waitingForSettle: layouts.isMoving }),
+  });
+  scan = new ScanController({
+    books,
+    beam: scanBeam,
+    isMotionReduced,
+    getQueryIds: () => layouts.view.queryIds,
+    getCampRadius: () => layouts.arrangement.camp?.radius,
+    onReadout: (text) => panel.showScan(text),
   });
   document.getElementById('lcars-panel').hidden = false;
   panel.showLayout(layouts.layout);
   panel.showLens(layouts.lens);
+  const timeSlider = createTimeSlider(document.getElementById('lcars-panel'), {
+    onYearRequest: (year) => layouts.setTimeYear(year),
+  });
+  const showTimeSlider = () => {
+    timeSlider.show({
+      visible: layouts.lens === LENSES.year,
+      books,
+      year: layouts.view.timeYear,
+      undatedCount: layouts.arrangement.districts.find((district) => district.id === UNDATED_DISTRICT)?.workCount ?? 0,
+    });
+  };
+  showTimeSlider();
   panel.showMotion(motionPreference.isReduced());
   motionPreference.subscribe((isReduced) => panel.showMotion(isReduced));
+  panel.showSound(sound.isEnabled());
+  sound.subscribe((isEnabled) => panel.showSound(isEnabled));
   const tagPicker = createTagPicker(document.getElementById('tag-picker'), {
     groups: chipGroupsOf({ tagGroups: library.tagGroups, tagVocabulary: library.tagVocabulary, books }),
     onToggle: (slug) => layouts.toggleTag(slug),
@@ -103,9 +149,29 @@ async function start(startupScreen) {
   function showActiveTags() {
     panel.showActiveTags(layouts.view.activeTags.map(tagNames.nameOf), tagPicker.isOpen);
   }
+  const discovery = createDiscovery({ books, tagVocabulary: library.tagVocabulary, layouts });
+  const anchorPicker = createAnchorPicker(document.getElementById('anchor-picker'), {
+    catalog: anchorCatalogOf(books),
+    onPickSeries: (name) => discovery.anchorOnSeries(name),
+    onPickAuthor: (name) => discovery.anchorOnAuthor(name),
+    onOpenChange: () => {
+      panel.showAnchorPicker(anchorPicker.isOpen);
+      sheetFocus.sync();
+    },
+  });
   const setTagPickerOpen = (isOpen) => {
-    if (isOpen) editSheet.setOpen(false);
+    if (isOpen) {
+      editSheet.setOpen(false);
+      anchorPicker.setOpen(false);
+    }
     tagPicker.setOpen(isOpen);
+  };
+  const setAnchorPickerOpen = (isOpen) => {
+    if (isOpen) {
+      tagPicker.setOpen(false);
+      editSheet.setOpen(false);
+    }
+    anchorPicker.setOpen(isOpen);
   };
   const editQueue = createEditQueue(window.localStorage);
   const showEdits = () => panel.showEdits(editQueue.count(), editSheet.isOpen);
@@ -122,11 +188,43 @@ async function start(startupScreen) {
   });
   const openEdits = (book) => {
     tagPicker.setOpen(false);
+    anchorPicker.setOpen(false);
     editSheet.open(book);
   };
   showEdits();
   showActiveTags();
-  const discovery = createDiscovery({ books, tagVocabulary: library.tagVocabulary, layouts });
+  const queryCatalog = createQueryCatalog(books, library.tagVocabulary);
+  const querySession = createQuerySession();
+  const queryBox = createQueryBox(panel.queryRoot, {
+    onDraft: (text) => {
+      querySession.type(text);
+      queryBox.showReadout(understandQuery(text, queryCatalog).readout);
+    },
+    onCommit: (text) => {
+      querySession.type(text);
+      const committed = querySession.commit();
+      const understood = understandQuery(committed, queryCatalog);
+      queryBox.showReadout(understood.readout);
+      sound.playCommit();
+      if (!committed.trim()) {
+        layouts.clearQuery();
+        panel.showQuery(NO_QUERY);
+        return;
+      }
+      layouts.commitQuery(understood.matchingIds ?? new Set());
+      panel.showQuery(understood.readout);
+      scan.request({ waitingForSettle: layouts.isMoving });
+    },
+    onClear: () => {
+      querySession.clear();
+      queryBox.showDraft('');
+      queryBox.showReadout(NO_QUERY);
+      panel.showQuery(NO_QUERY);
+      layouts.clearQuery();
+    },
+  });
+  queryBox.showReadout(NO_QUERY);
+  panel.showQuery(NO_QUERY);
   const nearnessPanel = createNearnessPanel(document.getElementById('nearness'), {
     onChange: (minimum) => discovery.setMinimum(minimum),
     onDrop: () => discovery.drop(),
@@ -139,6 +237,8 @@ async function start(startupScreen) {
   const card = createDetailCard(document.getElementById('detail-card'), {
     onClose: () => inspector.putBack(),
     onFindNear: (book) => discovery.anchorOn(book),
+    onFindNearSeries: (book) => discovery.anchorOnSeries(book.series),
+    onFindNearAuthor: (book) => discovery.anchorOnAuthor(authorsOf(book)[0]),
     onEdit: (book) => openEdits(book),
     describeTags: (book) => ({ ...describeTagging(book.tagging, tagNames), nearness: discovery.describe(book) }),
   });
@@ -164,6 +264,7 @@ async function start(startupScreen) {
   const sheetFocus = createSheetFocus([
     { root: cardRoot, isOpen: () => !cardRoot.hidden, close: () => inspector.putBack() },
     { root: document.getElementById('tag-picker'), isOpen: () => tagPicker.isOpen, close: () => tagPicker.setOpen(false) },
+    { root: document.getElementById('anchor-picker'), isOpen: () => anchorPicker.isOpen, close: () => anchorPicker.setOpen(false) },
     { root: document.getElementById('edits'), isOpen: () => editSheet.isOpen, close: () => editSheet.setOpen(false) },
   ]);
   inspector.onPull = (book) => { card.show(book); panel.showCurrentBook(book); glow.select(book); sheetFocus.sync(); };
@@ -171,6 +272,7 @@ async function start(startupScreen) {
   layouts.onViewChange = (view) => {
     panel.showLayout(view.layout);
     panel.showLens(view.lens);
+    showTimeSlider();
     tagPicker.showActive(view.activeTags);
     showActiveTags();
     showNearness();
@@ -181,19 +283,31 @@ async function start(startupScreen) {
     inspector.putBack();
     glow.hover(undefined);
     rig.setArrangement(arrangement);
+    showTimeSlider();
+    scan.cancel();
+  };
+  layouts.onSettled = () => {
+    sound.playSettle();
+    scan.startIfReady({ isMoving: false });
   };
   document.body.dataset.layout = layouts.layout;
   document.body.dataset.lens = layouts.lens;
+  const unlockSound = () => sound.unlockIfOn();
+  window.addEventListener('pointerdown', unlockSound);
+  window.addEventListener('keydown', unlockSound);
   window.addEventListener('keydown', (event) => {
     if (isTypingTarget(event)) return;
     if (event.code in MODE_KEYS) rig.setMode(MODE_KEYS[event.code]);
     if (event.code === LAYOUT_TOGGLE_KEY) layouts.switchTo(OTHER_LAYOUT[layouts.layout]);
     if (event.code === TAG_PICKER_KEY) setTagPickerOpen(!tagPicker.isOpen);
+    if (scanKeyStartsScan({ code: event.code, cameraMode: rig.mode })) {
+      scan.request({ waitingForSettle: layouts.isMoving });
+    }
   });
   window.addEventListener('resize', () => resize(renderer, composer, rig));
 
   // Exposed for debugging and the headless play harness.
-  window.logopticon = { library, world, rig, inspector, camera, glow, layouts, tagPicker, discovery, editQueue, editSheet, motionPreference };
+  window.logopticon = { library, world, rig, inspector, camera, glow, layouts, tagPicker, anchorPicker, discovery, editQueue, editSheet, motionPreference, querySession, sound, timeSlider, scan };
 
   const timer = new THREE.Timer();
   renderer.setAnimationLoop((timestamp) => {
@@ -203,6 +317,7 @@ async function start(startupScreen) {
     layouts.update(seconds);
     inspector.update(seconds);
     glow.update(timestamp / 1000);
+    scan.update(seconds);
     world.updateForCamera(camera);
     panel.showPosition(camera.position);
     composer.render();
@@ -211,9 +326,10 @@ async function start(startupScreen) {
   else startupScreen.showReady();
 }
 
-// The anchor and how near a book must be to it (phase D1). Ranks the library
-// once per anchor; the slider then only cuts the ranked list. Toggled tags
-// limit who counts as near, as the Near district does.
+// The anchor and how near a book must be to it (phase D1, LOG-DISC-005).
+// A book, a series or an author can be the anchor. Ranks the library once
+// per anchor; the slider then only cuts the ranked list. Toggled tags limit
+// who counts as near, as the Near district does.
 function createDiscovery({ books, tagVocabulary, layouts }) {
   const vocabulary = new Map(tagVocabulary.map((tag) => [tag.slug, tag]));
   const byId = new Map(books.map((book) => [book.id, book]));
@@ -221,20 +337,41 @@ function createDiscovery({ books, tagVocabulary, layouts }) {
   let ranked = [];
   let entries = new Map();
   let minimum = STARTING_NEAR_MINIMUM;
+  const memberIds = () => new Set(anchor?.members.map((book) => book.id) ?? []);
   const carriesActiveTag = (id) => {
-    const { activeTags } = layouts.view;
-    return activeTags.length === 0 || byId.get(id).tagging.tags.some((tag) => activeTags.includes(tag.slug));
+    const { activeTags, queryIds } = layouts.view;
+    const book = byId.get(id);
+    const tagOk = activeTags.length === 0 || book.tagging.tags.some((tag) => activeTags.includes(tag.slug));
+    const queryOk = !queryIds || queryIds.has(id);
+    return tagOk && queryOk;
   };
-  const show = () => layouts.setAnchor({ anchorId: anchor.id, bookIds: nearAtLeast(ranked, minimum), minimum });
+  const show = () => layouts.setAnchor({
+    anchorId: anchor.members[0].id,
+    anchorIds: anchor.members.map((book) => book.id),
+    bookIds: nearAtLeast(ranked, minimum),
+    minimum,
+    name: districtNameOf(anchor),
+  });
+  const setAnchor = (next) => {
+    if (next.members.length === 0) return;
+    anchor = next;
+    const profile = next.kind === ANCHOR_KINDS.book ? next.members[0] : profileOf(next.members);
+    ranked = rankByNearness(profile, books, tagVocabulary, memberIds());
+    entries = new Map(ranked.map((entry) => [entry.bookId, entry]));
+    show();
+  };
   return {
     get anchor() {
       return anchor;
     },
     anchorOn(book) {
-      anchor = book;
-      ranked = rankByNearness(book, books, tagVocabulary);
-      entries = new Map(ranked.map((entry) => [entry.bookId, entry]));
-      show();
+      setAnchor({ kind: ANCHOR_KINDS.book, name: book.title, members: [book] });
+    },
+    anchorOnSeries(seriesName) {
+      setAnchor({ kind: ANCHOR_KINDS.series, name: seriesName, members: membersOfSeries(books, seriesName) });
+    },
+    anchorOnAuthor(authorName) {
+      setAnchor({ kind: ANCHOR_KINDS.author, name: authorName, members: membersOfAuthor(books, authorName) });
     },
     setMinimum(next) {
       minimum = next;
@@ -246,20 +383,24 @@ function createDiscovery({ books, tagVocabulary, layouts }) {
     },
     describe(book) {
       if (!anchor) return '';
-      if (book.id === anchor.id) return 'The anchor';
+      if (memberIds().has(book.id)) {
+        if (anchor.kind === ANCHOR_KINDS.series) return 'Part of the series anchor';
+        if (anchor.kind === ANCHOR_KINDS.author) return 'Part of the author anchor';
+        return 'The anchor';
+      }
       const entry = entries.get(book.id);
-      const near = `${Math.round((entry?.score ?? 0) * 100)}% near ${anchor.title}`;
+      const near = `${Math.round((entry?.score ?? 0) * 100)}% near ${panelLabelOf(anchor)}`;
       const echo = entry?.dnfEcho && byId.get(entry.dnfEcho.bookId);
       return echo ? `${near}, ranked lower: close to ${echo.title}, which you didn't finish` : near;
     },
     panelState() {
-      const tags = anchor.tagging.tags
+      const tags = profileOf(anchor.members).tagging.tags
         .map((tag) => vocabulary.get(tag.slug))
         .filter((tag) => tag && tag.group !== FORMAT_GROUP)
         .map((tag) => ({ name: tag.name, isDimmed: DIMMED_SIGNALS.has(tag.signal) }))
         .sort((a, b) => Number(a.isDimmed) - Number(b.isDimmed));
       const countAt = (cut) => nearAtLeast(ranked, cut).filter(carriesActiveTag).length;
-      return { anchor, tags, minimum, countAt };
+      return { label: panelLabelOf(anchor), tags, minimum, countAt };
     },
   };
 }
@@ -278,7 +419,7 @@ function resize(renderer, composer, rig) {
   composer.setSize(window.innerWidth, window.innerHeight);
 }
 
-// Works, filled and hollow count the log's own books; the pool counts candidates.
+// Works, filled and hollow count logged books; the pool counts live candidates.
 function countsOf(books) {
   const own = books.filter((book) => book.status !== CANDIDATE_STATUS);
   const filled = own.filter(isFilled).length;

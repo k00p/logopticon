@@ -1,5 +1,5 @@
-// Tag edits from a reading log's data/tag_overrides.csv.
-// The newest row per work and tag wins. An `add` puts the tag
+// John's tag edits from data/tag_overrides.csv (docs/tags-vocabulary.md,
+// decision 7). The newest row per work and tag wins. An `add` puts the tag
 // on the book over every other source; a `remove` drops it whatever gave it.
 
 export const OVERRIDE_SOURCE = 'override';
